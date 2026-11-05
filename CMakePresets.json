@@ -1,0 +1,35 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "windows",
+            "displayName": "Windows x64, Visual Studio's Clang (as build.ps1)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_LINKER": "lld-link"
+            }
+        },
+        {
+            "name": "linux",
+            "displayName": "Linux x64, Clang",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build-linux",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        }
+    ],
+    "buildPresets": [
+        { "name": "windows", "configurePreset": "windows" },
+        { "name": "linux", "configurePreset": "linux" }
+    ]
+}

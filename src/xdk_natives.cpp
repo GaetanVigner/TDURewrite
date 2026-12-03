@@ -93,6 +93,8 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 // The D3D runtime's state functions: their native replacements read and write the device at this title's offsets
 // (src/d3d_layout.h, generated from Any360's titles/tdu/d3d_layout.json), set before the title's first D3D call.
 // Names and addresses: Any360's titles/tdu/d3d_names.json.
+// SetTexture, SetStreamSource and SetClipPlane are not bound: their natives read texture_bound, vertex_fetch_last and
+// clip_planes, which this title's layout has not read.
 #include "any360/host/d3d_cases.h"
 #include "d3d_layout.h"
 [[maybe_unused]] static const bool kD3dLayoutSet =
@@ -131,13 +133,10 @@ TDU_BIND_D3D(826660B0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<a
 TDU_BIND_D3D(826660F0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetCcwStencilZFail>>)  // D3DDevice_GetRenderState_CCW_StencilZFail
 TDU_BIND_D3D(82666100, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kCcwStencilPass>>)  // D3DDevice_SetRenderState_CCW_StencilPass
 TDU_BIND_D3D(82666120, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetCcwStencilPass>>)  // D3DDevice_GetRenderState_CCW_StencilPass
-TDU_BIND_D3D(82666240, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetColorWriteEnable3>>)  // D3DDevice_GetRenderState_ColorWriteEnable3
 TDU_BIND_D3D(82666248, D3dState<::any360::host::rexglue::xdk::d3d_state::SlopeScaleDepthBias>)  // D3DDevice_SetRenderState_SlopeScaleDepthBias
 TDU_BIND_D3D(82666310, D3dState<::any360::host::rexglue::xdk::d3d_state::DepthBias>)  // D3DDevice_SetRenderState_DepthBias
 TDU_BIND_D3D(826663B8, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kMultiSampleAntiAlias>>)  // D3DDevice_SetRenderState_MultiSampleAntiAlias
 TDU_BIND_D3D(826663D8, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetMultiSampleAntiAlias>>)  // D3DDevice_GetRenderState_MultiSampleAntiAlias
-TDU_BIND_D3D(82666438, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetZEnable>>)  // D3DDevice_GetRenderState_ZEnable
-TDU_BIND_D3D(82666470, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetStencilEnable>>)  // D3DDevice_GetRenderState_StencilEnable
 TDU_BIND_D3D(82666990, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetWrap1>>)  // D3DDevice_GetRenderState_Wrap1
 TDU_BIND_D3D(826669A0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetWrap2>>)  // D3DDevice_GetRenderState_Wrap2
 TDU_BIND_D3D(826669B0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetWrap3>>)  // D3DDevice_GetRenderState_Wrap3
@@ -162,12 +161,9 @@ TDU_BIND_D3D(826678A0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<a
 TDU_BIND_D3D(826678F8, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetAddressU>>)  // D3DDevice_GetSamplerState_AddressU
 TDU_BIND_D3D(82667948, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetAddressV>>)  // D3DDevice_GetSamplerState_AddressV
 TDU_BIND_D3D(82667998, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetAddressW>>)  // D3DDevice_GetSamplerState_AddressW
-TDU_BIND_D3D(82667EA0, D3dState<::any360::host::rexglue::xdk::d3d_state::SetStreamSource>)  // D3DDevice_SetStreamSource
 TDU_BIND_D3D(82668050, D3dState<::any360::host::rexglue::xdk::d3d_state::SetVertexDeclaration>)  // D3DDevice_SetVertexDeclaration
-TDU_BIND_D3D(82668368, D3dState<::any360::host::rexglue::xdk::d3d_state::SetClipPlane>)  // D3DDevice_SetClipPlane
 TDU_BIND_D3D(82670A80, D3dState<::any360::host::rexglue::xdk::d3d_state::TextureDimensions>)  // D3D_TextureDimensions
 TDU_BIND_D3D(82670E48, D3dState<::any360::host::rexglue::xdk::d3d_state::FormatBlock>)  // D3D_GpuFormatBlock
-TDU_BIND_D3D(82673358, D3dState<::any360::host::rexglue::xdk::d3d_state::SetTexture>)  // D3DDevice_SetTexture
 TDU_BIND_D3D(826786D0, D3dState<::any360::host::rexglue::xdk::d3d_state::ResourceType>)  // D3DResource_GetType
 TDU_BIND_D3D(8268F160, D3dState<::any360::host::rexglue::xdk::d3d_state::FlushCpuRange>)  // D3D_FlushCpuCacheRange
 // Their self-test cases (any360_d3d_selftest).
@@ -200,13 +196,10 @@ ANY360_D3D_CASE(field_826B0220, "Field_GetRenderState_CCW_StencilFail", __imp__s
 ANY360_D3D_CASE(field_826B0258, "Field_GetRenderState_CCW_StencilZFail", __imp__sub_826660F0, State<xs::Field<any360::xdk::d3d_fields::kGetCcwStencilZFail>, cs::FieldInputs<any360::xdk::d3d_fields::kGetCcwStencilZFail>>);
 ANY360_D3D_CASE(field_826B0268, "Field_SetRenderState_CCW_StencilPass", __imp__sub_82666100, State<xs::Field<any360::xdk::d3d_fields::kCcwStencilPass>, cs::FieldInputs<any360::xdk::d3d_fields::kCcwStencilPass>>);
 ANY360_D3D_CASE(field_826B0288, "Field_GetRenderState_CCW_StencilPass", __imp__sub_82666120, State<xs::Field<any360::xdk::d3d_fields::kGetCcwStencilPass>, cs::FieldInputs<any360::xdk::d3d_fields::kGetCcwStencilPass>>);
-ANY360_D3D_CASE(field_826B0678, "Field_GetRenderState_ColorWriteEnable3", __imp__sub_82666240, State<xs::Field<any360::xdk::d3d_fields::kGetColorWriteEnable3>, cs::FieldInputs<any360::xdk::d3d_fields::kGetColorWriteEnable3>>);
 ANY360_D3D_CASE(slope_bias, "SetRenderState_SlopeScaleDepthBias", __imp__sub_82666248, State<xs::SlopeScaleDepthBias, cs::RenderStateFields>);
 ANY360_D3D_CASE(depth_bias, "DepthBias", __imp__sub_82666310, State<xs::DepthBias, cs::DepthBias>);
 ANY360_D3D_CASE(field_826B0530, "Field_SetRenderState_MultiSampleAntiAlias", __imp__sub_826663B8, State<xs::Field<any360::xdk::d3d_fields::kMultiSampleAntiAlias>, cs::FieldInputs<any360::xdk::d3d_fields::kMultiSampleAntiAlias>>);
 ANY360_D3D_CASE(field_826B0550, "Field_GetRenderState_MultiSampleAntiAlias", __imp__sub_826663D8, State<xs::Field<any360::xdk::d3d_fields::kGetMultiSampleAntiAlias>, cs::FieldInputs<any360::xdk::d3d_fields::kGetMultiSampleAntiAlias>>);
-ANY360_D3D_CASE(field_826B0010, "Field_GetRenderState_ZEnable", __imp__sub_82666438, State<xs::Field<any360::xdk::d3d_fields::kGetZEnable>, cs::FieldInputs<any360::xdk::d3d_fields::kGetZEnable>>);
-ANY360_D3D_CASE(field_826B00B8, "Field_GetRenderState_StencilEnable", __imp__sub_82666470, State<xs::Field<any360::xdk::d3d_fields::kGetStencilEnable>, cs::FieldInputs<any360::xdk::d3d_fields::kGetStencilEnable>>);
 ANY360_D3D_CASE(field_826B0A10, "Field_GetRenderState_Wrap1", __imp__sub_82666990, State<xs::Field<any360::xdk::d3d_fields::kGetWrap1>, cs::FieldInputs<any360::xdk::d3d_fields::kGetWrap1>>);
 ANY360_D3D_CASE(field_826B0A20, "Field_GetRenderState_Wrap2", __imp__sub_826669A0, State<xs::Field<any360::xdk::d3d_fields::kGetWrap2>, cs::FieldInputs<any360::xdk::d3d_fields::kGetWrap2>>);
 ANY360_D3D_CASE(field_826B0A30, "Field_GetRenderState_Wrap3", __imp__sub_826669B0, State<xs::Field<any360::xdk::d3d_fields::kGetWrap3>, cs::FieldInputs<any360::xdk::d3d_fields::kGetWrap3>>);
@@ -231,12 +224,9 @@ ANY360_D3D_CASE(field_826B1890, "Field_GetSamplerState_BorderColor", __imp__sub_
 ANY360_D3D_CASE(field_826B18E8, "Field_GetSamplerState_AddressU", __imp__sub_826678F8, State<xs::Field<any360::xdk::d3d_fields::kGetAddressU>, cs::FieldInputs<any360::xdk::d3d_fields::kGetAddressU>>);
 ANY360_D3D_CASE(field_826B1938, "Field_GetSamplerState_AddressV", __imp__sub_82667948, State<xs::Field<any360::xdk::d3d_fields::kGetAddressV>, cs::FieldInputs<any360::xdk::d3d_fields::kGetAddressV>>);
 ANY360_D3D_CASE(field_826B1988, "Field_GetSamplerState_AddressW", __imp__sub_82667998, State<xs::Field<any360::xdk::d3d_fields::kGetAddressW>, cs::FieldInputs<any360::xdk::d3d_fields::kGetAddressW>>);
-ANY360_D3D_CASE(set_stream_source, "SetStreamSource", __imp__sub_82667EA0, State<xs::SetStreamSource, cs::Stream>);
 ANY360_D3D_CASE(vertex_declaration, "SetVertexDeclaration", __imp__sub_82668050, State<xs::SetVertexDeclaration, cs::VertexDeclaration>);
-ANY360_D3D_CASE(clip_plane, "SetClipPlane", __imp__sub_82668368, State<xs::SetClipPlane, cs::ClipPlane>);
 ANY360_D3D_CASE(texture_dimensions, "Texture dimensions", __imp__sub_82670A80, State<xs::TextureDimensions, cs::TextureDimensionInputs>);
 ANY360_D3D_CASE(format_block, "Format block", __imp__sub_82670E48, State<xs::FormatBlock, cs::FormatBlocks>);
-ANY360_D3D_CASE(set_texture, "SetTexture", __imp__sub_82673358, State<xs::SetTexture, cs::Texture>);
 ANY360_D3D_CASE(resource_type, "D3DResource GetType", __imp__sub_826786D0, State<xs::ResourceType, cs::ResourceTypes>);
 ANY360_D3D_CASE(flush_range, "CPU range flush", __imp__sub_8268F160, State<xs::FlushCpuRange, cs::FlushRange>);
 }  // namespace

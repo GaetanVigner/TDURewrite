@@ -25,17 +25,20 @@
 
 ## Where the rewrite stands
 
+Built and tested with **Any360 0.1.576** ([592aa81](https://github.com/GaetanVigner/Any360/commit/592aa81)), 2026-12-07.
+The game window and the log show the version a build uses ("Any360 0.1.576 (592aa81)").
+
 <!-- progress:begin -->
 [![Test Drive Unlimited: rewrite progress](docs/progress/progress.svg)](docs/progress/PROGRESS.md)
 
 | | Where it stands |
 |---|---|
 | **System calls** | 303 of 327 on `any360::sys` (opt-in) |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 283 of 323 Xbox 360 GPU features (opt-in) |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features (opt-in) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
 | **Game code** | 0 of 31,875 functions rewritten in C++ (0%) |
 
-Updated 2026-11-28. Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-07. Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 ## What this is

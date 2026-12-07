@@ -1,6 +1,6 @@
 {
  "title": "Test Drive Unlimited",
- "date": "2026-11-28",
+ "date": "2026-12-07",
  "system_calls": {
   "total": 327,
   "any360": 303,
@@ -10,15 +10,15 @@
   "missing": 0
  },
  "gpu_units": {
-  "total": 323,
-  "native": 283,
+  "total": 285,
+  "native": 285,
   "bound": true
  },
  "functions": {
   "total": 45102,
-  "native": 34,
+  "native": 58,
   "verified": 0,
-  "library": 4832,
+  "library": 4808,
   "middleware": 8361,
   "recompiled": 31875
  },
@@ -29,9 +29,9 @@
  },
  "instructions": {
   "total": 1999820,
-  "native": 1782,
+  "native": 2216,
   "verified": 0,
-  "library": 204850,
+  "library": 204416,
   "middleware": 304622,
   "recompiled": 1488566
  }

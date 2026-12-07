@@ -1,6 +1,6 @@
 # Test Drive Unlimited: roadmap
 
-Generated on 2026-11-28 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-07 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
@@ -25,15 +25,10 @@ Still to do: make it the default renderer (today ReXGlue's Xenos emulation is), 
 - A rare resolve into a format the renderer refuses (host format 37 to guest format 4).
 - `any360_gpu_fences_after_draws=false` is faster but breaks this title's display: find what it waits on.
 
-GPU features `any360::gfx` does not handle yet (40 of 323; none stops this title today, each is one a title may need):
+GPU features `any360::gfx` does not handle yet (0 of 285; none stops this title today, each is one a title may need):
 
 | Family | Features |
 |---|---|
-| command processor | MEM_WRITE_CNTR, COND_EXEC, EVENT_WRITE_CFL, DRAW_INDX_2_BIN, SET_STATE, SET_BIN_BASE_OFFSET, IM_STORE |
-| primitive types | kTriangleWithWFlags, kExplicitMajorModeForceStart, k2DCopyRectListV1, k2DCopyRectListV2, k2DCopyRectListV3, k2DFillRectList, k2DLineStrip, k2DTriStrip |
-| render features | tessellation |
-| texture formats | k_1_REVERSE, k_1, k_8_B, k_16_16_EDRAM, k_8_8_8_8_A, k_16_16_16_16_EDRAM, k_32, k_32_32, k_32_32_32_32, k_32_AS_8, k_32_AS_8_8, k_16_MPEG, k_16_16_MPEG, k_8_INTERLACED, k_32_AS_8_INTERLACED, k_32_AS_8_8_INTERLACED, k_16_INTERLACED, k_16_MPEG_INTERLACED, k_16_16_MPEG_INTERLACED, k_32_32_32_FLOAT, k_DXT3A_AS_1_1_1_1, k_8_8_8_8_GAMMA_EDRAM, k_2_10_10_10_FLOAT_EDRAM |
-| vertex formats | kUndefined |
 
 ## 3. Any360 as the host
 
@@ -56,7 +51,7 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 |---|---|---|---|---|---|
 | XDK audio (XAudio, XMA) | 1,388 | 53,897 | 6 | 0 | 1,382 |
 | XDK Xbox Live and voice (XOnline, XHV) | 956 | 49,754 | 0 | 0 | 956 |
-| XDK D3D runtime | 1,436 | 46,565 | 4 | 0 | 1,432 |
+| XDK D3D runtime | 1,436 | 46,565 | 28 | 0 | 1,408 |
 | C runtime (CRT) | 762 | 45,359 | 23 | 0 | 739 |
 | XAPI (Win32 layer over the kernel and XAM) | 324 | 11,057 | 1 | 0 | 323 |
 

@@ -1,6 +1,6 @@
 // tdu - ReXGlue Recompiled Project
 
-#include "generated/default/tdu_init.h"
+#include "tdu_init.h"  // the build directory's generated code (generated/rexglue.cmake)
 
 #include "tdu_app.h"
 

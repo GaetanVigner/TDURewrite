@@ -53,11 +53,21 @@ elseif(REXGLUE_RECOMP_DEBUG_INFO STREQUAL "line-tables-only")
         $<$<CXX_COMPILER_ID:Clang,AppleClang>:-gline-tables-only>)
 endif()
 
+# Each build directory has its own generated code (<build>/generated/default), so build directories never rewrite
+# each other's sources. generated/default in the source tree (what codegen.ps1 writes, or a copy from a checkout
+# that has the disc) seeds a build directory that has none yet; the build's codegen step (below) then keeps it
+# current, rewriting only the files whose content changed (cmake/tdu_codegen.cmake).
+set(TDU_GENERATED_DIR "${CMAKE_BINARY_DIR}/generated/default")
+set(TDU_CODEGEN_RAW_DIR "${CMAKE_BINARY_DIR}/codegen/raw")
+execute_process(COMMAND "${CMAKE_COMMAND}" -DSEED_ONLY=ON "-DSEED_DIR=${CMAKE_CURRENT_SOURCE_DIR}/generated/default"
+                        "-DRAW_DIR=${TDU_CODEGEN_RAW_DIR}" "-DOUT_DIR=${TDU_GENERATED_DIR}"
+                        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tdu_codegen.cmake")
+
 # Include entrypoint generated code if codegen has been run.
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/sources.cmake")
-    include(generated/default/sources.cmake)
+if(EXISTS "${TDU_GENERATED_DIR}/sources.cmake")
+    include("${TDU_GENERATED_DIR}/sources.cmake")
     set(REXGLUE_ENTRYPOINT_GENERATED_SOURCES ${GENERATED_SOURCES})
-    set(REXGLUE_ENTRYPOINT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
+    set(REXGLUE_ENTRYPOINT_INCLUDE_DIR "${TDU_GENERATED_DIR}")
 
     # Carried on the sources so they hold for whichever target compiles them.
     set_source_files_properties(${REXGLUE_ENTRYPOINT_GENERATED_SOURCES}
@@ -110,19 +120,19 @@ endmacro()
 
 # Codegen runs as part of the build, re-running only when an input in codegen.d
 # changes. Build it alone with 'cmake --build . --target tdu_codegen'.
-# Listing the sources as outputs orders any target that compiles them after
+# Listing the sources as byproducts orders any target that compiles them after
 # codegen, including one a project assembles itself rather than taking the
-# library rexglue_setup_target() builds. The stamp comes first: the DEPFILE
-# names it.
+# library rexglue_setup_target() builds, and lets Ninja check them again after
+# the step (restat): a file whose content did not change keeps its time, so its
+# object is not rebuilt. The stamp is the output: the DEPFILE names it.
 # Codegen needs the disc (game/default.xex). A tree without it (generated/default copied from a checkout that has
-# it, e.g. a Linux build) builds that code as it is: the step only stamps, and the depfile (written with the other
-# checkout's paths) is not read. TDU_CODEGEN=ON or OFF forces either; AUTO picks ON when game/default.xex exists or
-# nothing was generated yet.
+# it, e.g. a Linux build) builds that code as it is: the step only stamps. TDU_CODEGEN=ON or OFF forces either; AUTO
+# picks ON when game/default.xex exists or nothing was generated yet.
 set(TDU_CODEGEN "AUTO" CACHE STRING "Run codegen in the build: ON, OFF or AUTO (when game/default.xex exists)")
 set_property(CACHE TDU_CODEGEN PROPERTY STRINGS AUTO ON OFF)
 if(TDU_CODEGEN STREQUAL "AUTO")
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game/default.xex"
-       OR NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/sources.cmake")
+       OR NOT EXISTS "${TDU_GENERATED_DIR}/sources.cmake")
         set(_rexglue_run_codegen ON)
     else()
         set(_rexglue_run_codegen OFF)
@@ -132,27 +142,32 @@ else()
 endif()
 if(_rexglue_run_codegen)
     add_custom_command(
-        OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/codegen.build.stamp"
-               ${REXGLUE_ENTRYPOINT_GENERATED_SOURCES}
-        COMMAND $<TARGET_FILE:rex::rexglue> codegen ${CMAKE_CURRENT_SOURCE_DIR}/tdu_manifest.toml
-        DEPFILE "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/codegen.d"
+        OUTPUT "${TDU_GENERATED_DIR}/codegen.build.stamp"
+        BYPRODUCTS ${REXGLUE_ENTRYPOINT_GENERATED_SOURCES}
+        COMMAND ${CMAKE_COMMAND} "-DGENERATOR=$<TARGET_FILE:rex::rexglue>"
+                "-DMANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/tdu_manifest.toml" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DRAW_DIR=${TDU_CODEGEN_RAW_DIR}" "-DOUT_DIR=${TDU_GENERATED_DIR}"
+                "-DSTAMP=${TDU_GENERATED_DIR}/codegen.build.stamp"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tdu_codegen.cmake"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tdu_codegen.cmake"
+        DEPFILE "${TDU_GENERATED_DIR}/codegen.d"
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
         COMMENT "Generating recompiled code for tdu"
         VERBATIM
     )
 else()
     add_custom_command(
-        OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/codegen.build.stamp"
-               ${REXGLUE_ENTRYPOINT_GENERATED_SOURCES}
-        COMMAND ${CMAKE_COMMAND} -E touch "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/codegen.build.stamp"
+        OUTPUT "${TDU_GENERATED_DIR}/codegen.build.stamp"
+        BYPRODUCTS ${REXGLUE_ENTRYPOINT_GENERATED_SOURCES}
+        COMMAND ${CMAKE_COMMAND} -E touch "${TDU_GENERATED_DIR}/codegen.build.stamp"
         COMMENT "Codegen skipped for tdu (TDU_CODEGEN=${TDU_CODEGEN}): the generated code is built as it is"
         VERBATIM
     )
 endif()
 add_custom_target(tdu_codegen
-    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/codegen.build.stamp")
+    DEPENDS "${TDU_GENERATED_DIR}/codegen.build.stamp")
 
 # Include DLL module shared library targets if codegen has generated them
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/default/dll_targets.cmake")
-    include(generated/default/dll_targets.cmake)
+if(EXISTS "${TDU_GENERATED_DIR}/dll_targets.cmake")
+    include("${TDU_GENERATED_DIR}/dll_targets.cmake")
 endif()

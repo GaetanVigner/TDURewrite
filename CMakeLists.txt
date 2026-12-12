@@ -71,3 +71,10 @@ if(NOT WIN32)
     endif()
   endforeach()
 endif()
+
+# ctest: the codegen step (cmake/tdu_codegen.cmake) keeps unchanged files' times, never writes the source tree's
+# manifest, and names the real inputs in its depfile (tests/codegen/codegen_test.cmake, with a stand-in generator).
+enable_testing()
+add_test(NAME tdu_codegen_incremental
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/codegen-test"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/codegen/codegen_test.cmake")

@@ -1,0 +1,9 @@
+﻿any360: 5 launches
+  720p-tdu_001.log: dip 1% low 106 FPS, slowest 11.2 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 136-139
+  720p-tdu_004.log: dip 1% low 106 FPS, slowest 11.5 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 138-148
+  720p-tdu_005.log: dip 1% low 102 FPS, slowest 14.7 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 134-139
+  720p-tdu_008.log: dip 1% low 121 FPS, slowest 11.3 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 145-147
+  720p-tdu_009.log: dip 1% low 104 FPS, slowest 29.1 ms, 1 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 129-135
+  steady (34 periods): FPS mean 138.9 (median 137.7, min 129.2), 10% low mean 131.9 (median 131.2, min 123.1), 1% low mean 114.9 (median 113.8, min 103.8); process private memory mean 2858 MB, max 2886 MB
+  usage: CPU% of a core mean 253 (median 248) [16 processors allowed, mask 0xFFFF]; CPU% of the allowed mean 16 (median 16); GPU% mean 46 (median 46); FPS per CPU% mean 0.55 (median 0.55); FPS per GPU% mean 2.96 (median 2.96)
+  dips (5): 1% low mean 107.7, slowest frame mean 15.6 ms, over 16.7 ms mean 0.2, texture loading mean 0.00 ms a frame

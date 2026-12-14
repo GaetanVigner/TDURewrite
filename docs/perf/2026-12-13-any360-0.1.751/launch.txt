@@ -1,0 +1,51 @@
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 (tdu_001.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 --any360_gpu_scale=2 (tdu_002.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 --any360_gpu_scale=2 (tdu_003.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 (tdu_004.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 (tdu_005.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 --any360_gpu_scale=2 (tdu_006.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 --any360_gpu_scale=2 (tdu_007.log)
+nvidia-smi before: 0 %, 1776 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 (tdu_008.log)
+nvidia-smi before: 0 %, 1782 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 (tdu_009.log)
+nvidia-smi before: 0 %, 1782 MiB
+other processes during the launch: none
+build running during the launch: yes
+window parked off-screen: 3 move(s)
+=== build-rel --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio --any360_gpu_vblank_hz=1000 --vsync=false --any360_gpu_device=NVIDIA --any360_input_script=15:start,20:start,25:start,30:start,100:a,160:b,166:b,175:rt/90000 --any360_gpu_scale=2 (tdu_010.log)
+

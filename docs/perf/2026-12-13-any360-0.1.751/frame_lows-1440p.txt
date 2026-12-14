@@ -1,0 +1,9 @@
+﻿any360: 5 launches
+  1440p-tdu_002.log: dip 1% low 75 FPS, slowest 15.2 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 83-84
+  1440p-tdu_003.log: dip 1% low 72 FPS, slowest 15.1 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 79-80
+  1440p-tdu_006.log: dip 1% low 72 FPS, slowest 95.2 ms, 2 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 80-81
+  1440p-tdu_007.log: dip 1% low 70 FPS, slowest 94.7 ms, 1 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 80-81
+  1440p-tdu_010.log: dip 1% low 68 FPS, slowest 17.8 ms, 1 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 79-81
+  steady (35 periods): FPS mean 81.0 (median 80.6, min 78.8), 10% low mean 78.3 (median 77.9, min 76.2), 1% low mean 74.6 (median 74.6, min 71.5); process private memory mean 4082 MB, max 4102 MB
+  usage: CPU% of a core mean 159 (median 157) [16 processors allowed, mask 0xFFFF]; CPU% of the allowed mean 10 (median 10); GPU% mean 88 (median 88); FPS per CPU% mean 0.51 (median 0.51); FPS per GPU% mean 0.92 (median 0.92)
+  dips (5): 1% low mean 71.7, slowest frame mean 47.6 ms, over 16.7 ms mean 0.8, texture loading mean 0.00 ms a frame

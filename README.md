@@ -25,7 +25,7 @@ Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
 
 ## Benchmark
 
-Frame rate uncapped, the same route every launch (a scripted input replay: intro skipped, the saved game continued, the throttle held on the island from 175 s; frames measured from 185 s); Ryzen 7 7800X3D (16 logical processors), RTX 5070 Ti, Windows 11. Each column is one Any360 version, newest on the right; older columns are kept as measured. The lows are the frame rates of the 90th and 99th percentile frame times: the stutter an average hides.
+Frame rate uncapped, the same route every launch (a scripted input replay: intro skipped, the saved game continued, the throttle held on the island from 175 s; gameplay only: the periods logged 185 s or more after the log's first line, after the last scripted menu press (166 s) and the throttle (175 s); every period in that window draws 5,000+ a frame (the island, from about 106 s in every log), so no menu, intro video or loading time is in it); Ryzen 7 7800X3D (16 logical processors), RTX 5070 Ti, Windows 11. Each column is one Any360 version, newest on the right; older columns are kept as measured. The lows are the frame rates of the 90th and 99th percentile frame times: the stutter an average hides.
 
 | | Any360 none (2026-11-27) | Any360 pre-0.1.568 (2026-11-27) | Any360 0.1.751 (2026-12-13) | Any360 0.1.751 (2026-12-13) |
 |---|---:|---:|---:|---:|
@@ -42,8 +42,8 @@ Frame rate uncapped, the same route every launch (a scripted input replay: intro
 
 - Any360 none: ReXGlue only: the same build on ReXGlue's own GPU and kernel (not Any360), for comparison; memory 17.2 GB mean, 19.5 GB max, growing. Window visible.
 - Any360 pre-0.1.568: Window visible.
-- Any360 0.1.751: Window off-screen (parked at -32000,-32000 without activation); present mode immediate.
-- Any360 0.1.751: 1440p block, alternated with the 720p launches in the same slot. Window off-screen; present mode immediate.
+- Any360 0.1.751: Window off-screen (parked at -32000,-32000 without activation); present mode immediate. Gameplay window: periods logged >= 185 s after the first log line (tools/frame_lows.py --after 185).
+- Any360 0.1.751: 1440p block, alternated with the 720p launches in the same slot. Window off-screen; present mode immediate. Gameplay window: periods logged >= 185 s after the first log line (tools/frame_lows.py --after 185).
 
 ## Progress
 

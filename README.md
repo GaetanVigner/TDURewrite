@@ -1,6 +1,6 @@
 # Test Drive Unlimited (Xbox 360) — native PC recompilation (static recomp) on Any360
 
-**Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It continues the TDU rewrite project as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves it off the emulation layers.
+**Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves off the emulation layers.
 
 [![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TDURewrite?label=release)](https://github.com/GaetanVigner/TDURewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.808-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3807-test-drive-unlimited/)
 
@@ -103,12 +103,11 @@ Windows, Visual Studio 2022 with the C++ and Clang tools, an install of the ReXG
 3. `powershell -File build.ps1 -Sdk <sdk> -Any360 <any360>` builds `out\build\tdu.exe`.
 4. Run `out\build\tdu.exe`. It finds `game\` next to itself or in the repository; logs are written to `out\build\logs\`.
 
-Code reached only through vtables or data pointers is invisible to the codegen: [tools/find-missing-functions.py](tools/find-missing-functions.py) scans the decrypted image for such targets and writes them to [config/discovered-functions.toml](config/discovered-functions.toml). The project's first page, with why it was started, is kept in [docs/LEGACY_README.md](docs/LEGACY_README.md).
+Code reached only through vtables or data pointers is invisible to the codegen: [tools/find-missing-functions.py](tools/find-missing-functions.py) scans the decrypted image for such targets and writes them to [config/discovered-functions.toml](config/discovered-functions.toml).
 
 ## Credits
 
 - Test Drive Unlimited by Eden Games, published by Atari (2006).
-- The TDU rewrite project's earlier authors (Grien25, CRACKbomber, testdriveupgrade) and [XenonRecompUnlimited](https://github.com/testdriveupgrade/XenonRecompUnlimited).
 - [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk), the recompiler and runtime (BSD 3-Clause).
 - [Any360](https://github.com/GaetanVigner/Any360) for the system layer, the renderer and the native library functions.
 

@@ -1,3 +1,7 @@
+<!-- title_readme:icon begin 7a44b988 -->
+<img src="docs/icon.png" alt="Test Drive Unlimited icon" width="128" height="128" align="right"/>
+
+<!-- title_readme:icon end -->
 <!-- title_readme:header begin 1b36c478 -->
 # Test Drive Unlimited (Xbox 360) — native PC recompilation (static recomp) on Any360
 

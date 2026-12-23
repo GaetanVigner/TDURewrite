@@ -34,6 +34,9 @@ rexglue_setup_target(tdu)
 set(TDU_ANY360_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Any360" CACHE PATH "Any360 checkout")
 add_subdirectory("${TDU_ANY360_DIR}/layer/sys" any360 EXCLUDE_FROM_ALL)
 target_link_libraries(tdu PRIVATE any360_host_rexglue)
+# The C runtime functions Any360 has natives for, found in the generated code by their instructions and bound at build
+# time (tools/xdk_crt.py); those src/xdk_natives.cpp binds by hand are left out.
+any360_bind_xdk_crt(tdu "${TDU_GENERATED_DIR}")
 
 # -DTDU_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap
 # corruption where it happens.

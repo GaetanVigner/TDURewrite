@@ -69,6 +69,10 @@ ANY360_XDK_BIND_WITH(826B9E38, XAudioFill, 512)
 ANY360_XDK_BIND_WITH(826B9FD8, XAudioFill, 1024)
 ANY360_XDK_BIND_WITH(826B9F08, XAudioFill, 2048)
 ANY360_XDK_BIND_WITH(826BA040, XAudioFill, 4096)
+// XAudio's mix (its lock 0x82C20700, XMemSet's step global 0x82BA94A4) and its I3DL2 reverb (build D), vmaddfp fused:
+// the lines of Any360's tools/xaudio_bindings.py.
+ANY360_XDK_BIND_XAUDIO_MIX(826B5240, 0x82C20700, 0x82BA94A4, kFused)
+ANY360_XDK_BIND_XAUDIO_I3DL2(826B2260, kD, kFused)
 
 // The self-test's cases of the replacements the game's runs do not call (any360_d3d_selftest): its recompiled code and
 // the replacement on generated inputs.
@@ -101,8 +105,8 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 #include "d3d_layout.h"
 [[maybe_unused]] static const bool kD3dLayoutSet =
     (::any360::host::rexglue::xdk::SetD3dLayout(tdu_d3d::kLayout), true);
-// tdu_d3d_natives off (the default): each function below runs its own code.
-REXCVAR_DEFINE_BOOL(tdu_d3d_natives, false, "Kernel",
+// tdu_d3d_natives off: each function below runs its own code.
+REXCVAR_DEFINE_BOOL(tdu_d3d_natives, true, "Kernel",
                     "Any360: the D3D runtime's state functions done by Any360's natives (on this title's layout)");
 #define TDU_BIND_D3D(address, handler)                                                \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);    \
@@ -134,6 +138,19 @@ TDU_BIND_D3D(82670A80, D3dState<::any360::host::rexglue::xdk::d3d_state::Texture
 TDU_BIND_D3D(82670E48, D3dState<::any360::host::rexglue::xdk::d3d_state::FormatBlock>)  // D3D_GpuFormatBlock
 TDU_BIND_D3D(826786D0, D3dState<::any360::host::rexglue::xdk::d3d_state::ResourceType>)  // D3DResource_GetType
 TDU_BIND_D3D(8268F160, D3dState<::any360::host::rexglue::xdk::d3d_state::FlushCpuRange>)  // D3D_FlushCpuCacheRange
+TDU_BIND_D3D(82665858, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendEnable>)  // D3DDevice_SetRenderState_AlphaBlendEnable
+TDU_BIND_D3D(82665978, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorSource>>)  // D3DDevice_SetRenderState_SrcBlend
+TDU_BIND_D3D(826658E8, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorOperation>>)  // D3DDevice_SetRenderState_BlendOp
+TDU_BIND_D3D(82665A08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorDestination>>)  // D3DDevice_SetRenderState_DestBlend
+TDU_BIND_D3D(82665B08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaSource>>)  // D3DDevice_SetRenderState_SrcBlendAlpha
+TDU_BIND_D3D(82665A98, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaOperation>>)  // D3DDevice_SetRenderState_BlendOpAlpha
+TDU_BIND_D3D(82665B78, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaDestination>>)  // D3DDevice_SetRenderState_DestBlendAlpha
+TDU_BIND_D3D(82665D18, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFactor>)  // D3DDevice_SetRenderState_BlendFactor
+TDU_BIND_D3D(82667850, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kBorderColor>>)  // D3DDevice_SetSamplerState_BorderColor
+TDU_BIND_D3D(8266B6D0, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)  // D3DDevice_GpuBeginShaderConstantF4
+TDU_BIND_D3D(826809C8, D3dState<::any360::host::rexglue::xdk::d3d_state::Reserve>)  // D3D_RingAlloc
+TDU_BIND_D3D(826710D0, D3dState<::any360::host::rexglue::xdk::d3d_state::TextureLevelBytes>)  // D3D_TextureLevelBytes
+TDU_BIND_D3D(82679470, D3dState<::any360::host::rexglue::xdk::d3d_state::VertexBufferUnlock>)  // D3DVertexBuffer_Unlock
 // Their self-test cases (any360_d3d_selftest).
 // The ones not bound (slower than their own code) run their recompiled functions as the original.
 extern "C" void sub_82665760(PPCContext& __restrict ctx, uint8_t* base);
@@ -232,10 +249,25 @@ ANY360_D3D_CASE(texture_dimensions, "Texture dimensions", __imp__sub_82670A80, S
 ANY360_D3D_CASE(format_block, "Format block", __imp__sub_82670E48, State<xs::FormatBlock, cs::FormatBlocks>);
 ANY360_D3D_CASE(resource_type, "D3DResource GetType", __imp__sub_826786D0, State<xs::ResourceType, cs::ResourceTypes>);
 ANY360_D3D_CASE(flush_range, "CPU range flush", __imp__sub_8268F160, State<xs::FlushCpuRange, cs::FlushRange>);
+ANY360_D3D_CASE(blend_enable, "blend enable", __imp__sub_82665858, State<xs::BlendEnable, cs::Blend>);
+ANY360_D3D_CASE(blend_color_source, "blend color source", __imp__sub_82665978, State<xs::BlendField<any360::xdk::D3dBlendField::kColorSource>, cs::Blend>);
+ANY360_D3D_CASE(blend_color_operation, "blend color operation", __imp__sub_826658E8, State<xs::BlendField<any360::xdk::D3dBlendField::kColorOperation>, cs::Blend>);
+ANY360_D3D_CASE(blend_color_destination, "blend color destination", __imp__sub_82665A08, State<xs::BlendField<any360::xdk::D3dBlendField::kColorDestination>, cs::Blend>);
+ANY360_D3D_CASE(blend_alpha_source, "blend alpha source", __imp__sub_82665B08, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaSource>, cs::Blend>);
+ANY360_D3D_CASE(blend_alpha_operation, "blend alpha operation", __imp__sub_82665A98, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaOperation>, cs::Blend>);
+ANY360_D3D_CASE(blend_alpha_destination, "blend alpha destination", __imp__sub_82665B78, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaDestination>, cs::Blend>);
+ANY360_D3D_CASE(blend_factor, "SetRenderState_BlendFactor", __imp__sub_82665D18, State<xs::BlendFactor, cs::RenderStateFields>);
+ANY360_D3D_CASE(field_border_color, "Field_SetSamplerState_BorderColor", __imp__sub_82667850, State<xs::Field<any360::xdk::d3d_fields::kBorderColor>, cs::FieldInputs<any360::xdk::d3d_fields::kBorderColor>>);
+ANY360_D3D_CASE(shader_constant_f4, "GpuBeginShaderConstantF4", __imp__sub_8266B6D0, State<xs::GpuBeginShaderConstantF4, cs::ShaderConstantF4Inputs>);
+ANY360_D3D_CASE(reserve, "RingAlloc", __imp__sub_826809C8, State<xs::Reserve, cs::ReserveInputs>);
+ANY360_D3D_CASE(texture_level_bytes, "Texture level bytes", __imp__sub_826710D0, State<xs::TextureLevelBytes, cs::TextureLevelInputs>);
+ANY360_D3D_CASE(vertex_buffer_unlock, "VertexBuffer Unlock", __imp__sub_82679470, State<xs::VertexBufferUnlock, cs::VertexBufferUnlocks>);
 }  // namespace
 
-// D3DResource_AddRef and D3DResource_Release (Any360's d3d_draw handlers, their own code when one declines), behind
-// tdu_d3d_natives too; Release calls sub_82678AF8 on a resource whose count reached 0.
+// D3DResource_AddRef and D3DResource_Release, D3D_LinkShaders (with its two helpers, D3D_EmptyShaderExports and
+// D3D_RemapShaderExports), the occlusion query's begin and end and the draws' fetch constants flush (Any360's d3d_draw
+// handlers, their own code when one declines), behind tdu_d3d_natives too; Release calls sub_82678AF8 on a resource
+// whose count reached 0.
 #include "any360/host/d3d_draw.h"
 extern "C" void sub_82678AF8(PPCContext& __restrict ctx, uint8_t* base);
 #define TDU_BIND_D3D_DRAW(address, handler)                                            \
@@ -246,10 +278,18 @@ extern "C" void sub_82678AF8(PPCContext& __restrict ctx, uint8_t* base);
   }
 TDU_BIND_D3D_DRAW(82679150, ResourceAddRefOrOriginal)
 TDU_BIND_D3D_DRAW(826791C8, ResourceReleaseOrOriginal)
+TDU_BIND_D3D_DRAW(8268E7C0, LinkShadersOrOriginal)
+TDU_BIND_D3D_DRAW(82679F88, QueryOcclusionOrOriginal)
+TDU_BIND_D3D_DRAW(8268DD90, FlushFetchConstantsOrOriginal)
 [[maybe_unused]] static const bool kDestroyResourceSet =
     (::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82678AF8, true);
 namespace {
 using namespace any360::host::rexglue::d3d;
 ANY360_D3D_CASE(resource_addref, "Resource AddRef", __imp__sub_82679150, state::ResourceRefCountCase<false>);
 ANY360_D3D_CASE(resource_release, "Resource Release", __imp__sub_826791C8, state::ResourceRefCountCase<true>);
+ANY360_D3D_CASE(shader_link, "Shader link", __imp__sub_8268E7C0, state::ShaderLink);
+ANY360_D3D_CASE(occlusion_helper, "Occlusion helper (PM4)", __imp__sub_82679F88, state::OcclusionHelper<false>);
+ANY360_D3D_CASE(occlusion_helper_records, "Occlusion helper (records)", __imp__sub_82679F88, state::OcclusionHelper<true>);
+ANY360_D3D_CASE(fetch_upload, "Fetch constants upload (PM4)", __imp__sub_8268DD90, state::GroupHelper<false, false>);
+ANY360_D3D_CASE(fetch_upload_records, "Fetch constants upload (records)", __imp__sub_8268DD90, state::GroupHelper<true, false>);
 }  // namespace

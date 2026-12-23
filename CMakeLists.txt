@@ -81,3 +81,13 @@ enable_testing()
 add_test(NAME tdu_codegen_incremental
          COMMAND ${CMAKE_COMMAND} "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/codegen-test"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/codegen/codegen_test.cmake")
+
+# The decrypted, decompressed guest image of default.xex, loaded the way codegen loads it (for Any360's analysis
+# tools and the Ghidra import): cmake --build <dir> --target tdu_dump_image
+add_executable(tdu_dump_image EXCLUDE_FROM_ALL tools/dump_image/main.cpp)
+target_link_libraries(tdu_dump_image PRIVATE rex::runtime)
+if(WIN32)
+  add_custom_command(TARGET tdu_dump_image POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:rex::runtime>" "$<TARGET_FILE_DIR:tdu_dump_image>"
+      VERBATIM)
+endif()

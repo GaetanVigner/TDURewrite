@@ -69,10 +69,9 @@ ANY360_XDK_BIND_WITH(826B9E38, XAudioFill, 512)
 ANY360_XDK_BIND_WITH(826B9FD8, XAudioFill, 1024)
 ANY360_XDK_BIND_WITH(826B9F08, XAudioFill, 2048)
 ANY360_XDK_BIND_WITH(826BA040, XAudioFill, 4096)
-// XAudio's mix (its lock 0x82C20700, XMemSet's step global 0x82BA94A4) and its I3DL2 reverb (build D), vmaddfp fused:
-// the lines of Any360's tools/xaudio_bindings.py.
+// XAudio's mix (its lock 0x82C20700, XMemSet's step global 0x82BA94A4), vmaddfp fused: the line of Any360's
+// tools/xaudio_bindings.py.
 ANY360_XDK_BIND_XAUDIO_MIX(826B5240, 0x82C20700, 0x82BA94A4, kFused)
-ANY360_XDK_BIND_XAUDIO_I3DL2(826B2260, kD, kFused)
 
 // The self-test's cases of the replacements the game's runs do not call (any360_d3d_selftest): its recompiled code and
 // the replacement on generated inputs.

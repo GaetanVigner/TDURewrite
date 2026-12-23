@@ -293,3 +293,25 @@ ANY360_D3D_CASE(occlusion_helper_records, "Occlusion helper (records)", __imp__s
 ANY360_D3D_CASE(fetch_upload, "Fetch constants upload (PM4)", __imp__sub_8268DD90, state::GroupHelper<false, false>);
 ANY360_D3D_CASE(fetch_upload_records, "Fetch constants upload (records)", __imp__sub_8268DD90, state::GroupHelper<true, false>);
 }  // namespace
+
+// The command buffer's segments: SegmentEnd (the end packets) and SegmentSubmit (with no segment pending, straight to
+// the ring's submit, AddCallsToPrimaryBuffer sub_8267FAD0), behind tdu_segment_natives (off: their own code). This
+// build's SegmentClose and ChainSegment write another chaining op than the natives' and stay the runtime's.
+REXCVAR_DEFINE_BOOL(tdu_segment_natives, false, "Kernel",
+                    "Any360: the D3D runtime's SegmentEnd and SegmentSubmit done by Any360's natives (on this title's layout)");
+extern "C" void sub_8267FAD0(PPCContext& __restrict ctx, uint8_t* base);
+[[maybe_unused]] static const bool kRingSubmitSet =
+    (::any360::host::rexglue::d3d_draw::g_runtime.ring_submit = &sub_8267FAD0, true);
+#define TDU_BIND_D3D_SEGMENT(address, handler)                                         \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);    \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {          \
+    if (!REXCVAR_GET(tdu_segment_natives)) return __imp__sub_##address(ctx, base);    \
+    ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);     \
+  }
+TDU_BIND_D3D_SEGMENT(8267FE48, SegmentEndOrOriginal)
+TDU_BIND_D3D_SEGMENT(8267FF28, SegmentSubmitOrOriginal)
+namespace {
+using namespace any360::host::rexglue::d3d;
+ANY360_D3D_CASE(segment_end, "Segment end (PM4)", __imp__sub_8267FE48, state::SegmentEndCase<false>);
+ANY360_D3D_CASE(segment_end_records, "Segment end (records)", __imp__sub_8267FE48, state::SegmentEndCase<true>);
+}  // namespace

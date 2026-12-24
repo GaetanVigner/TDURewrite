@@ -153,6 +153,7 @@ TDU_BIND_D3D(82665B08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFi
 TDU_BIND_D3D(82665A98, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaOperation>>)  // D3DDevice_SetRenderState_BlendOpAlpha
 TDU_BIND_D3D(82665B78, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaDestination>>)  // D3DDevice_SetRenderState_DestBlendAlpha
 TDU_BIND_D3D(82665D18, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFactor>)  // D3DDevice_SetRenderState_BlendFactor
+TDU_BIND_D3D(82667850, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kBorderColor>>)  // D3DDevice_SetSamplerState_BorderColor
 TDU_BIND_D3D(8266B6D0, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)  // D3DDevice_GpuBeginShaderConstantF4
 TDU_BIND_D3D(826809C8, D3dState<::any360::host::rexglue::xdk::d3d_state::Reserve>)  // D3D_RingAlloc
 TDU_BIND_D3D(826710D0, D3dState<::any360::host::rexglue::xdk::d3d_state::TextureLevelBytes>)  // D3D_TextureLevelBytes
@@ -262,6 +263,7 @@ ANY360_D3D_CASE(blend_alpha_source, "blend alpha source", __imp__sub_82665B08, S
 ANY360_D3D_CASE(blend_alpha_operation, "blend alpha operation", __imp__sub_82665A98, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaOperation>, cs::Blend>);
 ANY360_D3D_CASE(blend_alpha_destination, "blend alpha destination", __imp__sub_82665B78, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaDestination>, cs::Blend>);
 ANY360_D3D_CASE(blend_factor, "SetRenderState_BlendFactor", __imp__sub_82665D18, State<xs::BlendFactor, cs::RenderStateFields>);
+ANY360_D3D_CASE(field_border_color, "Field_SetSamplerState_BorderColor", __imp__sub_82667850, State<xs::Field<any360::xdk::d3d_fields::kBorderColor>, cs::FieldInputs<any360::xdk::d3d_fields::kBorderColor>>);
 ANY360_D3D_CASE(shader_constant_f4, "GpuBeginShaderConstantF4", __imp__sub_8266B6D0, State<xs::GpuBeginShaderConstantF4, cs::ShaderConstantF4Inputs>);
 ANY360_D3D_CASE(reserve, "RingAlloc", __imp__sub_826809C8, State<xs::Reserve, cs::ReserveInputs>);
 ANY360_D3D_CASE(texture_level_bytes, "Texture level bytes", __imp__sub_826710D0, State<xs::TextureLevelBytes, cs::TextureLevelInputs>);

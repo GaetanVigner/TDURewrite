@@ -251,6 +251,10 @@ ANY360_D3D_CASE(texture_dimensions, "Texture dimensions", __imp__sub_82670A80, S
 ANY360_D3D_CASE(format_block, "Format block", __imp__sub_82670E48, State<xs::FormatBlock, cs::FormatBlocks>);
 ANY360_D3D_CASE(resource_type, "D3DResource GetType", __imp__sub_826786D0, State<xs::ResourceType, cs::ResourceTypes>);
 ANY360_D3D_CASE(flush_range, "CPU range flush", __imp__sub_8268F160, State<xs::FlushCpuRange, cs::FlushRange>);
+// The shader constant copy and the dirty uploads (bound with ANY360_XDK_BIND, command buffer cursor at device+40).
+ANY360_D3D_CASE(set_shader_constants, "D3D set shader constants", __imp__sub_8266B808, SetShaderConstants);
+ANY360_D3D_CASE(dirty_words, "D3D dirty words", __imp__sub_8268DB50, DirtyUpload<40, true>);
+ANY360_D3D_CASE(dirty_constants, "D3D dirty constants", __imp__sub_8268DEF0, DirtyUpload<40, false>);
 ANY360_D3D_CASE(blend_enable, "blend enable", __imp__sub_82665858, State<xs::BlendEnable, cs::Blend>);
 ANY360_D3D_CASE(blend_color_source, "blend color source", __imp__sub_82665978, State<xs::BlendField<any360::xdk::D3dBlendField::kColorSource>, cs::Blend>);
 ANY360_D3D_CASE(blend_color_operation, "blend color operation", __imp__sub_826658E8, State<xs::BlendField<any360::xdk::D3dBlendField::kColorOperation>, cs::Blend>);

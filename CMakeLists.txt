@@ -35,9 +35,10 @@ add_subdirectory("${TDU_ANY360_DIR}/layer/sys" any360 EXCLUDE_FROM_ALL)
 target_link_libraries(tdu PRIVATE any360_host_rexglue)
 # The C runtime functions Any360 has natives for, found in the generated code by their instructions and bound at build
 # time (tools/xdk_crt.py); those src/xdk_natives.cpp binds by hand are left out.
-# Left out: _strtoi64 (core and entries), wcsstr, _wcsicmp and memcpy_s.
+# Left out: _strtoi64 (core and entries), wcsstr, _wcsicmp and memcpy_s; on this verify-only branch also the asin/acos
+# core 82641280, so the "asin / acos" kind counts the asin entry 82641378 alone.
 any360_bind_xdk_crt(tdu "${TDU_GENERATED_DIR}"
-                    82640E88 8264E518 8264E7F0 8264E810 8264E830 8264E850 826441B8 82784130 82658AF8)
+                    82640E88 8264E518 8264E7F0 8264E810 8264E830 8264E850 826441B8 82784130 82658AF8 82641280)
 
 # -DTDU_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap
 # corruption where it happens.

@@ -108,7 +108,7 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 [[maybe_unused]] static const bool kD3dLayoutSet =
     (::any360::host::rexglue::xdk::SetD3dLayout(tdu_d3d::kLayout), true);
 // tdu_d3d_natives off: each function below runs its own code.
-REXCVAR_DEFINE_BOOL(tdu_d3d_natives, false, "Kernel",
+REXCVAR_DEFINE_BOOL(tdu_d3d_natives, true, "Kernel",
                     "Any360: the D3D runtime's state functions done by Any360's natives (on this title's layout)");
 #define TDU_BIND_D3D(address, handler)                                                \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);    \

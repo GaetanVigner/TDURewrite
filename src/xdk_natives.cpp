@@ -149,13 +149,14 @@ TDU_BIND_D3D(82665A08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFi
 TDU_BIND_D3D(82665B08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaSource>>)  // D3DDevice_SetRenderState_SrcBlendAlpha
 TDU_BIND_D3D(82665A98, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaOperation>>)  // D3DDevice_SetRenderState_BlendOpAlpha
 TDU_BIND_D3D(82665B78, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaDestination>>)  // D3DDevice_SetRenderState_DestBlendAlpha
-TDU_BIND_D3D(82665D18, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFactor>)  // D3DDevice_SetRenderState_BlendFactor
 TDU_BIND_D3D(8266B6D0, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)  // D3DDevice_GpuBeginShaderConstantF4
 TDU_BIND_D3D(826809C8, D3dState<::any360::host::rexglue::xdk::d3d_state::Reserve>)  // D3D_RingAlloc
-TDU_BIND_D3D(826710D0, D3dState<::any360::host::rexglue::xdk::d3d_state::TextureLevelBytes>)  // D3D_TextureLevelBytes
 TDU_BIND_D3D(82679470, D3dState<::any360::host::rexglue::xdk::d3d_state::VertexBufferUnlock>)  // D3DVertexBuffer_Unlock
 // Their self-test cases (any360_d3d_selftest).
-// The ones not bound (slower than their own code) run their recompiled functions as the original.
+// The ones not bound (slower than their own code, or different in the self-test: BlendFactor 82665D18 and
+// TextureLevelBytes 826710D0 on Any360 0.1.1204) run their recompiled functions as the original.
+extern "C" void sub_82665D18(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_826710D0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665760(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665790(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826657D0(PPCContext& __restrict ctx, uint8_t* base);
@@ -259,10 +260,10 @@ ANY360_D3D_CASE(blend_color_destination, "blend color destination", __imp__sub_8
 ANY360_D3D_CASE(blend_alpha_source, "blend alpha source", __imp__sub_82665B08, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaSource>, cs::Blend>);
 ANY360_D3D_CASE(blend_alpha_operation, "blend alpha operation", __imp__sub_82665A98, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaOperation>, cs::Blend>);
 ANY360_D3D_CASE(blend_alpha_destination, "blend alpha destination", __imp__sub_82665B78, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaDestination>, cs::Blend>);
-ANY360_D3D_CASE(blend_factor, "SetRenderState_BlendFactor", __imp__sub_82665D18, State<xs::BlendFactor, cs::RenderStateFields>);
+ANY360_D3D_CASE(blend_factor, "SetRenderState_BlendFactor", sub_82665D18, State<xs::BlendFactor, cs::RenderStateFields>);
 ANY360_D3D_CASE(shader_constant_f4, "GpuBeginShaderConstantF4", __imp__sub_8266B6D0, State<xs::GpuBeginShaderConstantF4, cs::ShaderConstantF4Inputs>);
 ANY360_D3D_CASE(reserve, "RingAlloc", __imp__sub_826809C8, State<xs::Reserve, cs::ReserveInputs>);
-ANY360_D3D_CASE(texture_level_bytes, "Texture level bytes", __imp__sub_826710D0, State<xs::TextureLevelBytes, cs::TextureLevelInputs>);
+ANY360_D3D_CASE(texture_level_bytes, "Texture level bytes", sub_826710D0, State<xs::TextureLevelBytes, cs::TextureLevelInputs>);
 ANY360_D3D_CASE(vertex_buffer_unlock, "VertexBuffer Unlock", __imp__sub_82679470, State<xs::VertexBufferUnlock, cs::VertexBufferUnlocks>);
 }  // namespace
 

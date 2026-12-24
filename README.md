@@ -2,10 +2,10 @@
 <img src="docs/icon.png" alt="Test Drive Unlimited icon" width="128" height="128" align="right"/>
 
 <!-- title_readme:icon end -->
-<!-- title_readme:header begin 1b36c478 -->
+<!-- title_readme:header begin 601105e3 -->
 # Test Drive Unlimited (Xbox 360) — native PC recompilation (static recomp) on Any360
 
-**Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves off the emulation layers.
+**Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves off the emulation layers. **Status: alpha.** It boots, plays its intro videos, loads a save and drives on Oahu with sound and gamepad, its library natives checked in game at 0 different (Any360 0.1.1224, 2026-12-24); the whole game has not been played through, and sound and rumble are still to check by ear and hand.
 
 <!-- title_readme:header end -->
 <!-- title_readme:badges begin e65f166d -->

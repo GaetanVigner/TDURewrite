@@ -122,6 +122,9 @@ TDU_BIND_D3D(82665BE8, D3dState<::any360::host::rexglue::xdk::d3d_state::Separat
 TDU_BIND_D3D(82665CE8, D3dState<::any360::host::rexglue::xdk::d3d_state::AlphaFunc>)  // D3DDevice_SetRenderState_AlphaFunc
 TDU_BIND_D3D(82665DB0, D3dState<::any360::host::rexglue::xdk::d3d_state::GetBlendFactor>)  // D3DDevice_GetRenderState_BlendFactor
 TDU_BIND_D3D(82665E78, D3dState<::any360::host::rexglue::xdk::d3d_state::ZWriteEnable>)  // D3DDevice_SetRenderState_ZWriteEnable
+TDU_BIND_D3D(82665F70, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kStencilFunc>>)  // D3DDevice_SetRenderState_StencilFunc
+TDU_BIND_D3D(82666020, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kStencilPass>>)  // D3DDevice_SetRenderState_StencilPass
+TDU_BIND_D3D(82666050, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kCcwStencilFunc>>)  // D3DDevice_SetRenderState_CCW_StencilFunc
 TDU_BIND_D3D(82666100, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kCcwStencilPass>>)  // D3DDevice_SetRenderState_CCW_StencilPass
 TDU_BIND_D3D(82666248, D3dState<::any360::host::rexglue::xdk::d3d_state::SlopeScaleDepthBias>)  // D3DDevice_SetRenderState_SlopeScaleDepthBias
 TDU_BIND_D3D(82666310, D3dState<::any360::host::rexglue::xdk::d3d_state::DepthBias>)  // D3DDevice_SetRenderState_DepthBias
@@ -130,7 +133,9 @@ TDU_BIND_D3D(82666A50, D3dState<::any360::host::rexglue::xdk::d3d_state::Viewpor
 TDU_BIND_D3D(82666F40, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kPrimitiveResetEnable>>)  // D3DDevice_SetRenderState_PrimitiveResetEnable
 TDU_BIND_D3D(82666F90, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kAlphaToMaskEnable>>)  // D3DDevice_SetRenderState_AlphaToMaskEnable
 TDU_BIND_D3D(82666FC0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kAlphaToMaskOffsets>>)  // D3DDevice_SetRenderState_AlphaToMaskOffsets
+TDU_BIND_D3D(826670B0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kHiZControlBit3>>)  // D3D_SetHiZControlBit3
 TDU_BIND_D3D(826670E0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kHiZControlBit2>>)  // D3D_SetHiZControlBit2
+TDU_BIND_D3D(82667140, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kHiZControlByte1>>)  // D3D_SetHiZControlByte1
 TDU_BIND_D3D(82667110, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kHiZControlBit5>>)  // D3D_SetHiZControlBit5
 TDU_BIND_D3D(82667130, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetHiZControlBit5>>)  // D3D_GetHiZControlBit5
 TDU_BIND_D3D(826678F8, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kGetAddressU>>)  // D3DDevice_GetSamplerState_AddressU
@@ -162,13 +167,10 @@ extern "C" void sub_82665D08(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665E98(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665ED8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665F60(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_82665F70(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665F90(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665FD0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82666010(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_82666020(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82666040(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_82666050(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82666070(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826660B0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826660F0(PPCContext& __restrict ctx, uint8_t* base);
@@ -182,10 +184,8 @@ extern "C" void sub_826669F0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82666F60(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82666F88(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82666FB0(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_826670B0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826670D0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82667100(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_82667140(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826674E0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826678A0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82667998(PPCContext& __restrict ctx, uint8_t* base);
@@ -206,13 +206,13 @@ ANY360_D3D_CASE(z_write, "SetRenderState_ZWriteEnable", __imp__sub_82665E78, Sta
 ANY360_D3D_CASE(get_z_write, "GetRenderState_ZWriteEnable", sub_82665E98, State<xs::GetRenderState<any360::xdk::D3dRenderStateRead::kZWriteEnable>, cs::RenderStateFields>);
 ANY360_D3D_CASE(field_826B0070, "Field_GetRenderState_ZFunc", sub_82665ED8, State<xs::Field<any360::xdk::d3d_fields::kGetZFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kGetZFunc>>);
 ANY360_D3D_CASE(field_826B00E8, "Field_GetRenderState_TwoSidedStencilMode", sub_82665F60, State<xs::Field<any360::xdk::d3d_fields::kGetTwoSidedStencilMode>, cs::FieldInputs<any360::xdk::d3d_fields::kGetTwoSidedStencilMode>>);
-ANY360_D3D_CASE(field_826B00F8, "Field_SetRenderState_StencilFunc", sub_82665F70, State<xs::Field<any360::xdk::d3d_fields::kStencilFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kStencilFunc>>);
+ANY360_D3D_CASE(field_826B00F8, "Field_SetRenderState_StencilFunc", __imp__sub_82665F70, State<xs::Field<any360::xdk::d3d_fields::kStencilFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kStencilFunc>>);
 ANY360_D3D_CASE(field_826B0118, "Field_GetRenderState_StencilFunc", sub_82665F90, State<xs::Field<any360::xdk::d3d_fields::kGetStencilFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kGetStencilFunc>>);
 ANY360_D3D_CASE(field_826B0150, "Field_GetRenderState_StencilFail", sub_82665FD0, State<xs::Field<any360::xdk::d3d_fields::kGetStencilFail>, cs::FieldInputs<any360::xdk::d3d_fields::kGetStencilFail>>);
 ANY360_D3D_CASE(field_826B0188, "Field_GetRenderState_StencilZFail", sub_82666010, State<xs::Field<any360::xdk::d3d_fields::kGetStencilZFail>, cs::FieldInputs<any360::xdk::d3d_fields::kGetStencilZFail>>);
-ANY360_D3D_CASE(field_826B0198, "Field_SetRenderState_StencilPass", sub_82666020, State<xs::Field<any360::xdk::d3d_fields::kStencilPass>, cs::FieldInputs<any360::xdk::d3d_fields::kStencilPass>>);
+ANY360_D3D_CASE(field_826B0198, "Field_SetRenderState_StencilPass", __imp__sub_82666020, State<xs::Field<any360::xdk::d3d_fields::kStencilPass>, cs::FieldInputs<any360::xdk::d3d_fields::kStencilPass>>);
 ANY360_D3D_CASE(field_826B01B8, "Field_GetRenderState_StencilPass", sub_82666040, State<xs::Field<any360::xdk::d3d_fields::kGetStencilPass>, cs::FieldInputs<any360::xdk::d3d_fields::kGetStencilPass>>);
-ANY360_D3D_CASE(field_826B01C8, "Field_SetRenderState_CCW_StencilFunc", sub_82666050, State<xs::Field<any360::xdk::d3d_fields::kCcwStencilFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kCcwStencilFunc>>);
+ANY360_D3D_CASE(field_826B01C8, "Field_SetRenderState_CCW_StencilFunc", __imp__sub_82666050, State<xs::Field<any360::xdk::d3d_fields::kCcwStencilFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kCcwStencilFunc>>);
 ANY360_D3D_CASE(field_826B01E8, "Field_GetRenderState_CCW_StencilFunc", sub_82666070, State<xs::Field<any360::xdk::d3d_fields::kGetCcwStencilFunc>, cs::FieldInputs<any360::xdk::d3d_fields::kGetCcwStencilFunc>>);
 ANY360_D3D_CASE(field_826B0220, "Field_GetRenderState_CCW_StencilFail", sub_826660B0, State<xs::Field<any360::xdk::d3d_fields::kGetCcwStencilFail>, cs::FieldInputs<any360::xdk::d3d_fields::kGetCcwStencilFail>>);
 ANY360_D3D_CASE(field_826B0258, "Field_GetRenderState_CCW_StencilZFail", sub_826660F0, State<xs::Field<any360::xdk::d3d_fields::kGetCcwStencilZFail>, cs::FieldInputs<any360::xdk::d3d_fields::kGetCcwStencilZFail>>);
@@ -234,13 +234,13 @@ ANY360_D3D_CASE(field_826B0EE0, "Field_GetRenderState_PrimitiveResetIndex", sub_
 ANY360_D3D_CASE(field_826B0EE8, "Field_SetRenderState_AlphaToMaskEnable", __imp__sub_82666F90, State<xs::Field<any360::xdk::d3d_fields::kAlphaToMaskEnable>, cs::FieldInputs<any360::xdk::d3d_fields::kAlphaToMaskEnable>>);
 ANY360_D3D_CASE(field_826B0F08, "Field_GetRenderState_AlphaToMaskEnable", sub_82666FB0, State<xs::Field<any360::xdk::d3d_fields::kGetAlphaToMaskEnable>, cs::FieldInputs<any360::xdk::d3d_fields::kGetAlphaToMaskEnable>>);
 ANY360_D3D_CASE(field_826B0F18, "Field_SetRenderState_AlphaToMaskOffsets", __imp__sub_82666FC0, State<xs::Field<any360::xdk::d3d_fields::kAlphaToMaskOffsets>, cs::FieldInputs<any360::xdk::d3d_fields::kAlphaToMaskOffsets>>);
-ANY360_D3D_CASE(field_826B10A0, "Field_D3D_SetHiZControlBit3", sub_826670B0, State<xs::Field<any360::xdk::d3d_fields::kHiZControlBit3>, cs::FieldInputs<any360::xdk::d3d_fields::kHiZControlBit3>>);
+ANY360_D3D_CASE(field_826B10A0, "Field_D3D_SetHiZControlBit3", __imp__sub_826670B0, State<xs::Field<any360::xdk::d3d_fields::kHiZControlBit3>, cs::FieldInputs<any360::xdk::d3d_fields::kHiZControlBit3>>);
 ANY360_D3D_CASE(field_826B10C0, "Field_D3D_GetHiZControlBit3", sub_826670D0, State<xs::Field<any360::xdk::d3d_fields::kGetHiZControlBit3>, cs::FieldInputs<any360::xdk::d3d_fields::kGetHiZControlBit3>>);
 ANY360_D3D_CASE(field_826B10D0, "Field_D3D_SetHiZControlBit2", __imp__sub_826670E0, State<xs::Field<any360::xdk::d3d_fields::kHiZControlBit2>, cs::FieldInputs<any360::xdk::d3d_fields::kHiZControlBit2>>);
 ANY360_D3D_CASE(field_826B10F0, "Field_D3D_GetHiZControlBit2", sub_82667100, State<xs::Field<any360::xdk::d3d_fields::kGetHiZControlBit2>, cs::FieldInputs<any360::xdk::d3d_fields::kGetHiZControlBit2>>);
 ANY360_D3D_CASE(field_826B1100, "Field_D3D_SetHiZControlBit5", __imp__sub_82667110, State<xs::Field<any360::xdk::d3d_fields::kHiZControlBit5>, cs::FieldInputs<any360::xdk::d3d_fields::kHiZControlBit5>>);
 ANY360_D3D_CASE(field_826B1120, "Field_D3D_GetHiZControlBit5", __imp__sub_82667130, State<xs::Field<any360::xdk::d3d_fields::kGetHiZControlBit5>, cs::FieldInputs<any360::xdk::d3d_fields::kGetHiZControlBit5>>);
-ANY360_D3D_CASE(field_826B1130, "Field_D3D_SetHiZControlByte1", sub_82667140, State<xs::Field<any360::xdk::d3d_fields::kHiZControlByte1>, cs::FieldInputs<any360::xdk::d3d_fields::kHiZControlByte1>>);
+ANY360_D3D_CASE(field_826B1130, "Field_D3D_SetHiZControlByte1", __imp__sub_82667140, State<xs::Field<any360::xdk::d3d_fields::kHiZControlByte1>, cs::FieldInputs<any360::xdk::d3d_fields::kHiZControlByte1>>);
 ANY360_D3D_CASE(field_826B14D0, "Field_GetSamplerState_MipFilter", sub_826674E0, State<xs::Field<any360::xdk::d3d_fields::kGetMipFilter>, cs::FieldInputs<any360::xdk::d3d_fields::kGetMipFilter>>);
 ANY360_D3D_CASE(field_826B1890, "Field_GetSamplerState_BorderColor", sub_826678A0, State<xs::Field<any360::xdk::d3d_fields::kGetBorderColor>, cs::FieldInputs<any360::xdk::d3d_fields::kGetBorderColor>>);
 ANY360_D3D_CASE(field_826B18E8, "Field_GetSamplerState_AddressU", __imp__sub_826678F8, State<xs::Field<any360::xdk::d3d_fields::kGetAddressU>, cs::FieldInputs<any360::xdk::d3d_fields::kGetAddressU>>);

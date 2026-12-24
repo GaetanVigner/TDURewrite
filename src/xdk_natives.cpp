@@ -45,10 +45,8 @@ ANY360_XDK_BIND(8264C998, CrtSptype)
 // (39 calls, none different), it is slower than the function's own code (--any360_xdk_bench: 14.1 -> 17.5 ns, 0.8x).
 ANY360_XDK_BIND(82783FC8, CrtWcscmp)
 ANY360_XDK_BIND(82644158, CrtWcsncpy)
-// asin and atan2 with this build's coefficient tables
-static constexpr ::any360::xdk::CrtAsinBuild kAsin{0x82BA6770};
+// atan2 with this build's coefficient table (asin 82641378 waits for a per-address proof: branch crt-asin-wip)
 static constexpr ::any360::xdk::CrtAtan2Build kAtan2{0x82BA67F8};
-ANY360_XDK_BIND_WITH(82641378, CrtAsin, kAsin)  // asin
 ANY360_XDK_BIND_WITH(82641D30, CrtAtan2, kAtan2)  // atan2
 // The strlen and strcmp built as loops of bytes
 // (sub_82545950, sub_82545700) are Havok's own, inside its code: middleware stays as it is, they are not bound.

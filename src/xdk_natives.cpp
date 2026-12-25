@@ -72,9 +72,10 @@ ANY360_XDK_BIND_WITH(826B9E38, XAudioFill, 512)
 ANY360_XDK_BIND_WITH(826B9FD8, XAudioFill, 1024)
 ANY360_XDK_BIND_WITH(826B9F08, XAudioFill, 2048)
 ANY360_XDK_BIND_WITH(826BA040, XAudioFill, 4096)
-// XAudio's mix (its lock 0x82C20700, XMemSet's step global 0x82BA94A4), vmaddfp fused: the line of Any360's
-// tools/xaudio_bindings.py.
+// XAudio's mix (its lock 0x82C20700, XMemSet's step global 0x82BA94A4) and its I3DL2 reverb (build D), vmaddfp fused:
+// the lines of Any360's tools/xaudio_bindings.py.
 ANY360_XDK_BIND_XAUDIO_MIX(826B5240, 0x82C20700, 0x82BA94A4, kFused)
+ANY360_XDK_BIND_XAUDIO_I3DL2(826B2260, kD, kFused)
 
 // The self-test's cases of the replacements the game's runs do not call (any360_d3d_selftest): its recompiled code and
 // the replacement on generated inputs.
@@ -97,7 +98,8 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 }  // namespace
 
 // The D3D runtime's state functions: their native replacements read and write the device at this title's offsets
-// (src/d3d_layout.h, generated from Any360's titles/tdu/d3d_layout.json), set before the title's first D3D call.
+// (d3d_layout.h, which the build makes from Any360's titles/tdu/d3d_layout.json: any360_d3d_layout in CMakeLists.txt),
+// set before the title's first D3D call.
 // Names and addresses: Any360's titles/tdu/d3d_names.json.
 // SetTexture, SetStreamSource and SetClipPlane are not bound: their natives read texture_bound, vertex_fetch_last and
 // clip_planes, which this title's layout has not read.
@@ -152,14 +154,27 @@ TDU_BIND_D3D(82665A08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFi
 TDU_BIND_D3D(82665B08, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaSource>>)  // D3DDevice_SetRenderState_SrcBlendAlpha
 TDU_BIND_D3D(82665A98, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaOperation>>)  // D3DDevice_SetRenderState_BlendOpAlpha
 TDU_BIND_D3D(82665B78, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kAlphaDestination>>)  // D3DDevice_SetRenderState_DestBlendAlpha
+TDU_BIND_D3D(82665D18, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendFactor>)  // D3DDevice_SetRenderState_BlendFactor
+TDU_BIND_D3D(82667850, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kBorderColor>>)  // D3DDevice_SetSamplerState_BorderColor
 TDU_BIND_D3D(8266B6D0, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)  // D3DDevice_GpuBeginShaderConstantF4
 TDU_BIND_D3D(826809C8, D3dState<::any360::host::rexglue::xdk::d3d_state::Reserve>)  // D3D_RingAlloc
+TDU_BIND_D3D(826710D0, D3dState<::any360::host::rexglue::xdk::d3d_state::TextureLevelBytes32>)  // D3D_TextureLevelBytes
 TDU_BIND_D3D(82679470, D3dState<::any360::host::rexglue::xdk::d3d_state::VertexBufferUnlock>)  // D3DVertexBuffer_Unlock
+TDU_BIND_D3D(82667190, D3dState<::any360::host::rexglue::xdk::d3d_state::SamplerFilter<false>>)  // D3DDevice_SetSamplerState_MinFilter
+TDU_BIND_D3D(82667280, D3dState<::any360::host::rexglue::xdk::d3d_state::SamplerLodFlag<1>>)  // D3DDevice_SetSamplerState (LOD flag 1)
+TDU_BIND_D3D(82667318, D3dState<::any360::host::rexglue::xdk::d3d_state::SamplerFilter<true>>)  // D3DDevice_SetSamplerState_MagFilter
+TDU_BIND_D3D(82667408, D3dState<::any360::host::rexglue::xdk::d3d_state::SamplerLodFlag<0>>)  // D3DDevice_SetSamplerState (LOD flag 0)
+TDU_BIND_D3D(826674A0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kMipFilter>>)  // D3DDevice_SetSamplerState_MipFilter
+TDU_BIND_D3D(82667590, D3dState<::any360::host::rexglue::xdk::d3d_state::SamplerAnisotropy>)  // D3DDevice_SetSamplerState_MaxAnisotropy
+TDU_BIND_D3D(826678C0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kAddressU>>)  // D3DDevice_SetSamplerState_AddressU
+TDU_BIND_D3D(82667910, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kAddressV>>)  // D3DDevice_SetSamplerState_AddressV
+TDU_BIND_D3D(82667960, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kAddressW>>)  // D3DDevice_SetSamplerState_AddressW
+TDU_BIND_D3D(826679B0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kTrilinearThreshold>>)  // D3DDevice_SetSamplerState_TrilinearThreshold
+TDU_BIND_D3D(82667A08, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kHGradientExpAdjust>>)  // D3DDevice_SetSamplerState_HGradientExpAdjust
+TDU_BIND_D3D(82667A60, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kVGradientExpAdjust>>)  // D3DDevice_SetSamplerState_VGradientExpAdjust
+TDU_BIND_D3D(82667AB8, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kForceBorderWToMax>>)  // D3D_SetSamplerForceBorderWToMax
 // Their self-test cases (any360_d3d_selftest).
-// The ones not bound (slower than their own code, or different in the self-test: BlendFactor 82665D18 and
-// TextureLevelBytes 826710D0 on Any360 0.1.1204) run their recompiled functions as the original.
-extern "C" void sub_82665D18(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_826710D0(PPCContext& __restrict ctx, uint8_t* base);
+// The ones not bound (slower than their own code) run their recompiled functions as the original.
 extern "C" void sub_82665760(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82665790(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826657D0(PPCContext& __restrict ctx, uint8_t* base);
@@ -262,11 +277,25 @@ ANY360_D3D_CASE(blend_color_destination, "blend color destination", __imp__sub_8
 ANY360_D3D_CASE(blend_alpha_source, "blend alpha source", __imp__sub_82665B08, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaSource>, cs::Blend>);
 ANY360_D3D_CASE(blend_alpha_operation, "blend alpha operation", __imp__sub_82665A98, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaOperation>, cs::Blend>);
 ANY360_D3D_CASE(blend_alpha_destination, "blend alpha destination", __imp__sub_82665B78, State<xs::BlendField<any360::xdk::D3dBlendField::kAlphaDestination>, cs::Blend>);
-ANY360_D3D_CASE(blend_factor, "SetRenderState_BlendFactor", sub_82665D18, State<xs::BlendFactor, cs::RenderStateFields>);
+ANY360_D3D_CASE(blend_factor, "SetRenderState_BlendFactor", __imp__sub_82665D18, State<xs::BlendFactor, cs::RenderStateFields>);
+ANY360_D3D_CASE(field_border_color, "Field_SetSamplerState_BorderColor", __imp__sub_82667850, State<xs::Field<any360::xdk::d3d_fields::kBorderColor>, cs::FieldInputs<any360::xdk::d3d_fields::kBorderColor>>);
 ANY360_D3D_CASE(shader_constant_f4, "GpuBeginShaderConstantF4", __imp__sub_8266B6D0, State<xs::GpuBeginShaderConstantF4, cs::ShaderConstantF4Inputs>);
 ANY360_D3D_CASE(reserve, "RingAlloc", __imp__sub_826809C8, State<xs::Reserve, cs::ReserveInputs>);
-ANY360_D3D_CASE(texture_level_bytes, "Texture level bytes", sub_826710D0, State<xs::TextureLevelBytes, cs::TextureLevelInputs>);
+ANY360_D3D_CASE(texture_level_bytes, "Texture level bytes", __imp__sub_826710D0, State<xs::TextureLevelBytes32, cs::TextureLevelInputs>);
 ANY360_D3D_CASE(vertex_buffer_unlock, "VertexBuffer Unlock", __imp__sub_82679470, State<xs::VertexBufferUnlock, cs::VertexBufferUnlocks>);
+ANY360_D3D_CASE(sampler_min_filter, "sampler min filter", __imp__sub_82667190, State<xs::SamplerFilter<false>, cs::SamplerFilter>);
+ANY360_D3D_CASE(sampler_lod_flag_1, "SetSamplerState LOD flag 1", __imp__sub_82667280, State<xs::SamplerLodFlag<1>, cs::SamplerStates>);
+ANY360_D3D_CASE(sampler_mag_filter, "sampler mag filter", __imp__sub_82667318, State<xs::SamplerFilter<true>, cs::SamplerFilter>);
+ANY360_D3D_CASE(sampler_lod_flag_0, "SetSamplerState LOD flag 0", __imp__sub_82667408, State<xs::SamplerLodFlag<0>, cs::SamplerStates>);
+ANY360_D3D_CASE(field_mip_filter, "Field_SetSamplerState_MipFilter", __imp__sub_826674A0, State<xs::Field<any360::xdk::d3d_fields::kMipFilter>, cs::FieldInputs<any360::xdk::d3d_fields::kMipFilter>>);
+ANY360_D3D_CASE(sampler_anisotropy, "SetSamplerState anisotropy", __imp__sub_82667590, State<xs::SamplerAnisotropy, cs::SamplerStates>);
+ANY360_D3D_CASE(field_address_u, "Field_SetSamplerState_AddressU", __imp__sub_826678C0, State<xs::Field<any360::xdk::d3d_fields::kAddressU>, cs::FieldInputs<any360::xdk::d3d_fields::kAddressU>>);
+ANY360_D3D_CASE(field_address_v, "Field_SetSamplerState_AddressV", __imp__sub_82667910, State<xs::Field<any360::xdk::d3d_fields::kAddressV>, cs::FieldInputs<any360::xdk::d3d_fields::kAddressV>>);
+ANY360_D3D_CASE(field_address_w, "Field_SetSamplerState_AddressW", __imp__sub_82667960, State<xs::Field<any360::xdk::d3d_fields::kAddressW>, cs::FieldInputs<any360::xdk::d3d_fields::kAddressW>>);
+ANY360_D3D_CASE(field_trilinear_threshold, "Field_SetSamplerState_TrilinearThreshold", __imp__sub_826679B0, State<xs::Field<any360::xdk::d3d_fields::kTrilinearThreshold>, cs::FieldInputs<any360::xdk::d3d_fields::kTrilinearThreshold>>);
+ANY360_D3D_CASE(field_h_gradient, "Field_SetSamplerState_HGradientExpAdjust", __imp__sub_82667A08, State<xs::Field<any360::xdk::d3d_fields::kHGradientExpAdjust>, cs::FieldInputs<any360::xdk::d3d_fields::kHGradientExpAdjust>>);
+ANY360_D3D_CASE(field_v_gradient, "Field_SetSamplerState_VGradientExpAdjust", __imp__sub_82667A60, State<xs::Field<any360::xdk::d3d_fields::kVGradientExpAdjust>, cs::FieldInputs<any360::xdk::d3d_fields::kVGradientExpAdjust>>);
+ANY360_D3D_CASE(field_force_border_w, "Field_D3D_SetSamplerForceBorderWToMax", __imp__sub_82667AB8, State<xs::Field<any360::xdk::d3d_fields::kForceBorderWToMax>, cs::FieldInputs<any360::xdk::d3d_fields::kForceBorderWToMax>>);
 }  // namespace
 
 // D3DResource_AddRef and D3DResource_Release (Any360's d3d_draw handlers, their own code when one declines), behind

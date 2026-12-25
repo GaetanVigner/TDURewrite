@@ -112,12 +112,15 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 // tdu_d3d_natives off: each function below runs its own code.
 REXCVAR_DEFINE_BOOL(tdu_d3d_natives, true, "Kernel",
                     "Any360: the D3D runtime's state functions done by Any360's natives (on this title's layout)");
+// Written by hand around the handler (for the tdu_d3d_natives switch), so ANY360_XDK_BOUND registers each binding for
+// the verify's report by address and its coverage.
 #define TDU_BIND_D3D(address, handler)                                                \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);    \
   extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {          \
     if (!REXCVAR_GET(tdu_d3d_natives)) return __imp__sub_##address(ctx, base);        \
     ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address);          \
-  }
+  }                                                                                   \
+  ANY360_XDK_BOUND(address, handler)
 TDU_BIND_D3D(82665740, D3dState<::any360::host::rexglue::xdk::d3d_state::CullMode>)  // D3DDevice_SetRenderState_CullMode
 TDU_BIND_D3D(82665770, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kFillMode>>)  // D3DDevice_SetRenderState_FillMode
 TDU_BIND_D3D(82665BE8, D3dState<::any360::host::rexglue::xdk::d3d_state::SeparateAlphaBlend>)  // D3DDevice_SetRenderState_SeparateAlphaBlendEnable

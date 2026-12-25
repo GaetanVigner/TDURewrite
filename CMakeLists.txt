@@ -38,6 +38,8 @@ target_link_libraries(tdu PRIVATE any360_host_rexglue)
 # Left out: _strtoi64 (core and entries), wcsstr, _wcsicmp and memcpy_s.
 any360_bind_xdk_crt(tdu "${TDU_GENERATED_DIR}"
                     82640E88 8264E518 8264E7F0 8264E810 8264E830 8264E850 826441B8 82784130 82658AF8)
+# The D3D runtime's layout (src/xdk_natives.cpp's d3d_layout.h), made at build time from Any360's titles/tdu/d3d_layout.json.
+any360_d3d_layout(tdu tdu "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
 
 # -DTDU_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap
 # corruption where it happens.

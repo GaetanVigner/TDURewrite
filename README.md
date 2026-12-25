@@ -2,10 +2,10 @@
 <img src="docs/icon.png" alt="Test Drive Unlimited icon" width="128" height="128" align="right"/>
 
 <!-- title_readme:icon end -->
-<!-- title_readme:header begin e6d31887 -->
+<!-- title_readme:header begin b894d546 -->
 # Test Drive Unlimited (Xbox 360) — native PC recompilation (static recomp) on Any360
 
-**Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves off the emulation layers. **Status: alpha.** It boots, plays its intro videos, loads a save and drives on Oahu with sound and gamepad, its library natives checked in game at 0 different (Any360 0.1.1391, 2026-12-25); the whole game has not been played through, and sound and rumble are still to check by ear and hand.
+**Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves off the emulation layers. **Status: alpha.** It boots, plays its intro videos, loads a save and drives on Oahu with sound and gamepad, its library natives checked in game at 0 different (Any360 0.1.1439, 2026-12-25); the whole game has not been played through, and sound and rumble are still to check by ear and hand.
 
 <!-- title_readme:header end -->
 <!-- title_readme:badges begin e65f166d -->
@@ -35,28 +35,29 @@ Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
 **No game data and no game binaries are here.** You need your own copy of the game (European disc, title 494707D4); the recompiled C++ is generated on your machine from your disc's `default.xex`.
 
 <!-- title_readme:play end -->
-<!-- title_readme:benchmark begin 0f20d4a9 -->
+<!-- title_readme:benchmark begin f0d31c5e -->
 ## Benchmark
 
 Frame rate uncapped, the same route every launch (a scripted input replay: intro skipped, the saved game continued, the throttle held on the island from 175 s; gameplay only: the periods logged 185 s or more after the log's first line, after the last scripted menu press (166 s) and the throttle (175 s); every period in that window draws 5,000+ a frame (the island, from about 106 s in every log), so no menu, intro video or loading time is in it); Ryzen 7 7800X3D (16 logical processors), RTX 5070 Ti, Windows 11. Each column is one Any360 version, newest on the right; older columns are kept as measured. The lows are the frame rates of the 90th and 99th percentile frame times: the stutter an average hides.
 
-| | Any360 none (2026-11-27) | Any360 pre-0.1.568 (2026-11-27) | Any360 0.1.751 (2026-12-13) | Any360 0.1.751 (2026-12-13) |
-|---|---:|---:|---:|---:|
-| Average FPS | 71.7 | 115.0 | 138.9 | **81.0** |
-| Median FPS | 77.8 | 115.6 | 137.7 | **80.6** |
-| 10% low FPS | 54.2 | 110.3 | 131.9 | **78.3** |
-| 1% low FPS | 34.1 | 101.2 | 114.9 | **74.6** |
-| CPU (% of one core) | – | – | 253% | **159%** |
-| GPU busy | – | – | 46% | **88%** |
-| Private memory | 17.2 GB | 3.3 GB | 2.9 GB | **4.1 GB** |
-| Render resolution | 1280x720 (1x) | 1280x720 (1x) | 1280x720 (1x) | **2560x1440 (2x)** |
-| Launches | 5 | 5 | 5 | **5** |
-| Raw runs | [logs](docs/perf/2026-11-27-any360-vs-rexglue/README.md) | [logs](docs/perf/2026-11-27-any360-vs-rexglue/README.md) | [logs](docs/perf/2026-12-13-any360-0.1.751/README.md) | [logs](docs/perf/2026-12-13-any360-0.1.751/README.md) |
+| | Any360 none (2026-11-27) | Any360 pre-0.1.568 (2026-11-27) | Any360 0.1.751 (2026-12-13) | Any360 0.1.751 (2026-12-13) | Any360 0.1.1391 (2026-12-25) |
+|---|---:|---:|---:|---:|---:|
+| Average FPS | 71.7 | 115.0 | 138.9 | 81.0 | **107.6** |
+| Median FPS | 77.8 | 115.6 | 137.7 | 80.6 | **107.5** |
+| 10% low FPS | 54.2 | 110.3 | 131.9 | 78.3 | **112.3** |
+| 1% low FPS | 34.1 | 101.2 | 114.9 | 74.6 | **18.4** |
+| CPU (% of one core) | – | – | 253% | 159% | **138%** |
+| GPU busy | – | – | 46% | 88% | **86%** |
+| Private memory | 17.2 GB | 3.3 GB | 2.9 GB | 4.1 GB | **3.8 GB** |
+| Render resolution | 1280x720 (1x) | 1280x720 (1x) | 1280x720 (1x) | 2560x1440 (2x) | **2560x1440 (2x), MSAA 4x** |
+| Launches | 5 | 5 | 5 | 5 | **2** |
+| Raw runs | [logs](docs/perf/2026-11-27-any360-vs-rexglue/README.md) | [logs](docs/perf/2026-11-27-any360-vs-rexglue/README.md) | [logs](docs/perf/2026-12-13-any360-0.1.751/README.md) | [logs](docs/perf/2026-12-13-any360-0.1.751/README.md) | [logs](docs/perf/archive/2026-12-25-tdu-four-rows/NOTES.md) |
 
 - Any360 none: ReXGlue only: the same build on ReXGlue's own GPU and kernel (not Any360), for comparison; memory 17.2 GB mean, 19.5 GB max, growing. Window visible.
 - Any360 pre-0.1.568: Window visible.
 - Any360 0.1.751: Window off-screen (parked at -32000,-32000 without activation); present mode immediate. Gameplay window: periods logged >= 185 s after the first log line (tools/frame_lows.py --after 185).
 - Any360 0.1.751: 1440p block, alternated with the 720p launches in the same slot. Window off-screen; present mode immediate. Gameplay window: periods logged >= 185 s after the first log line (tools/frame_lows.py --after 185).
+- Any360 0.1.1391: RTX, 12 threads (0xFFF, builds running): the four-row bench's clean row (TDURewrite master ace1b44, its D3D natives on). Window minimized; present mode immediate, 0 frames presented. Lows with builds running and the PC's periodic freezes present (every processor, about 16 ms every 594 ms). Gameplay window: periods logged >= 185 s after the first log line (tools/frame_lows.py --after 185).
 
 <!-- title_readme:benchmark end -->
 <!-- title_readme:progress begin 0d460403 -->
@@ -66,7 +67,7 @@ Frame rate uncapped, the same route every launch (a scripted input replay: intro
 <!-- progress:begin -->
 <!-- progress:end -->
 
-<!-- title_readme:stages begin a81420c7 -->
+<!-- title_readme:stages begin 542557e2 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
@@ -74,7 +75,7 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 | Recompiled | ReXGlue's runtime: emulated kernel, emulated GPU | `default.xex` fully translated (45,102 functions; 53 the analyzer misses are declared in [config/](config/)); boots to the title, plays its intro videos and drives on the island, with sound and gamepad |
 | System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, opt-in on `master`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; sound and rumble still to check by ear and hand |
 | Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | opt-in on `master`: `--any360_gpu=true` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each) |
-| Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | C runtime (memory copies, string, character class, `strtol`, `pow`, `atan2`, `asin`/`acos`, 64-bit to double), XAudio (mix, mix ramp, fills, I3DL2 reverb) and the D3D runtime's state functions (render states, blend and blend factor, stencil, Hi-Z, sampler states, fields, vertex declaration, texture size and level bytes, shader constants and dirty uploads, command buffer, CPU range flush, resource references), on by default: in game, 225 M calls compared with the game's own code, 0 different, and each D3D function's self-test case at 0 different (65 cases), Any360 0.1.1391 (2026-12-25); the I3DL2 reverb, which the route does not reach, by the library owner's test on this game's code (252 frames, 0 different, Any360 0.1.1324). Not bound yet, with the reason of each: Any360's docs/NATIVES_TRACKING.md |
+| Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | C runtime (memory copies, string, character class, `strtol`, `_strtoi64`, `wcsstr`, `_wcsicmp`, `memcpy_s`, `pow`, `atan2`, `asin`/`acos`, 64-bit to double), XAPI (`GetLastError`, `SetLastError`), XAudio (mix, mix ramp, fills, I3DL2 reverb and process, XMA submit) and the D3D runtime's state functions (render states, blend and blend factor, stencil, Hi-Z, sampler states, fields, vertex declaration, stream source, indices, texture, clip plane, primitive reset index, texture size and level bytes, shader constants and dirty uploads, command buffer, CPU range flush, resource references), on by default: in game, 207 M calls compared with the game's own code, 0 different, and 100 self-test cases at 0 different, Any360 0.1.1439 (2026-12-25); those the route does not reach (`asin`, the XAudio fills of 128 and 16384, the I3DL2 process, `_strtoi64`, `wcsstr`, `_wcsicmp`, `memcpy_s`, the clip plane, indices, stream source, texture and primitive reset index's own-code runs) by the library owner's tests on this game's code (Any360 0.1.1391 and 0.1.1439, 0 different). Not bound yet, with the reason of each: Any360's docs/NATIVES_TRACKING.md |
 | Game code | C++ rewritten function by function, checked against the recompiled original | not started (the count is in the table above) |
 
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).

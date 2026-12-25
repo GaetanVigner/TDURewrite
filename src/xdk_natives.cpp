@@ -52,9 +52,11 @@ ANY360_XDK_BIND_WITH(82641378, CrtAsin, kAsin)  // asin
 ANY360_XDK_BIND_WITH(82641D30, CrtAtan2, kAtan2)  // atan2
 // The strlen and strcmp built as loops of bytes
 // (sub_82545950, sub_82545700) are Havok's own, inside its code: middleware stays as it is, they are not bound.
-// XAPI's GetLastError (sub_82697068) and SetLastError (sub_82697018) have their replacements in Any360, checked here
-// with both sides compared (about 640,000 calls each while driving, none different), and are not bound: five
-// instructions each, they gain nothing as host routines (--any360_xdk_bench: 10.2 -> 9.9 ns and 10.2 -> 10.4 ns).
+// XAPI's GetLastError and SetLastError, two copies each.
+ANY360_XDK_BIND(82697068, XapiGetLastError)
+ANY360_XDK_BIND(82694A68, XapiGetLastError)
+ANY360_XDK_BIND(82697018, XapiSetLastError)
+ANY360_XDK_BIND(82697088, XapiSetLastError)
 // The D3D runtime's GPU wait step (8 db16cyc pauses, then the device's stop flag, the read pointer and the hang
 // check): its eight callers loop on it while the GPU has not passed a ring position or written a fence. It sleeps
 // until the GPU moves on instead of spinning (any360_d3d_wait_sleep).

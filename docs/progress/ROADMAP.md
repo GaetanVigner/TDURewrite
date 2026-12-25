@@ -1,18 +1,25 @@
 # Test Drive Unlimited: roadmap
 
-Generated on 2026-12-14 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-25 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
-303 of 327 imports run on `any360::sys`; 24 do not yet.
+286 of 327 imports run on `any360::sys`; 41 do not yet.
 
-| Group | Calls to switch | Of which Any360 already has | Missing in Any360 |
-|---|---|---|---|
-| xam | 24 | 0 | 24 |
+| Group | Calls to switch | Ready in Any360 | In Any360, not bound | Missing in Any360 |
+|---|---|---|---|---|
+| xam | 28 | 0 | 0 | 28 |
+| video | 13 | 0 | 13 | 0 |
 
-<details><summary>xam: 24 calls</summary>
+<details><summary>xam: 28 calls</summary>
 
-`NetDll_XnpCapture` (stub) `NetDll_XnpConfig` (stub) `NetDll_XnpConfigUPnP` (stub) `NetDll_XnpEthernetInterceptRecv` (stub) `NetDll_XnpEthernetInterceptSetCallbacks` (stub) `NetDll_XnpEthernetInterceptXmit` (stub) `NetDll_XnpGetActiveSocketList` (stub) `NetDll_XnpGetConfigStatus` (stub) `NetDll_XnpGetVlanXboxName` (stub) `NetDll_XnpLoadConfigParams` (stub) `NetDll_XnpLoadMachineAccount` (stub) `NetDll_XnpLogonClearQEvent` (stub) `NetDll_XnpLogonGetQFlags` (stub) `NetDll_XnpLogonGetQVals` (stub) `NetDll_XnpLogonSetPState` (stub) `NetDll_XnpLogonSetQEvent` (stub) `NetDll_XnpLogonSetQFlags` (stub) `NetDll_XnpLogonSetQVals` (stub) `NetDll_XnpNoteSystemTime` (stub) `NetDll_XnpRegisterKeyForCallerType` (stub) `NetDll_XnpSaveConfigParams` (stub) `NetDll_XnpSaveMachineAccount` (stub) `NetDll_XnpSetVlanXboxName` (stub) `NetDll_XnpUnregisterKeyForCallerType` (stub)
+`NetDll_XNetGetConnectStatus` (stub) `NetDll_XNetRegisterKey` (stub) `NetDll_XNetSetOpt` (stub) `NetDll_XNetUnregisterKey` (stub) `NetDll_XnpCapture` (stub) `NetDll_XnpConfig` (stub) `NetDll_XnpConfigUPnP` (stub) `NetDll_XnpEthernetInterceptRecv` (stub) `NetDll_XnpEthernetInterceptSetCallbacks` (stub) `NetDll_XnpEthernetInterceptXmit` (stub) `NetDll_XnpGetActiveSocketList` (stub) `NetDll_XnpGetConfigStatus` (stub) `NetDll_XnpGetVlanXboxName` (stub) `NetDll_XnpLoadConfigParams` (stub) `NetDll_XnpLoadMachineAccount` (stub) `NetDll_XnpLogonClearQEvent` (stub) `NetDll_XnpLogonGetQFlags` (stub) `NetDll_XnpLogonGetQVals` (stub) `NetDll_XnpLogonSetPState` (stub) `NetDll_XnpLogonSetQEvent` (stub) `NetDll_XnpLogonSetQFlags` (stub) `NetDll_XnpLogonSetQVals` (stub) `NetDll_XnpNoteSystemTime` (stub) `NetDll_XnpRegisterKeyForCallerType` (stub) `NetDll_XnpSaveConfigParams` (stub) `NetDll_XnpSaveMachineAccount` (stub) `NetDll_XnpSetVlanXboxName` (stub) `NetDll_XnpUnregisterKeyForCallerType` (stub)
+
+</details>
+
+<details><summary>video: 13 calls</summary>
+
+`VdEnableDisableClockGating` (unbound) `VdGetCurrentDisplayGamma` (unbound) `VdGetCurrentDisplayInformation` (unbound) `VdIsHSIOTrainingSucceeded` (unbound) `VdPersistDisplay` (unbound) `VdQuerySystemCommandBuffer` (unbound) `VdQueryVideoFlags` (unbound) `VdQueryVideoMode` (unbound) `VdRetrainEDRAM` (unbound) `VdRetrainEDRAMWorker` (unbound) `VdSetDisplayMode` (unbound) `VdSetSystemCommandBuffer` (unbound) `XGetVideoMode` (unbound)
 
 </details>
 
@@ -25,10 +32,11 @@ Still to do: make it the default renderer (today ReXGlue's Xenos emulation is), 
 - A rare resolve into a format the renderer refuses (host format 37 to guest format 4).
 - `any360_gpu_fences_after_draws=false` is faster but breaks this title's display: find what it waits on.
 
-GPU features `any360::gfx` does not handle yet (0 of 285; none stops this title today, each is one a title may need):
+GPU features `any360::gfx` does not handle yet (1 of 286; none stops this title today, each is one a title may need):
 
 | Family | Features |
 |---|---|
+| texture formats | k_1_REVERSE |
 
 ## 3. Any360 as the host
 
@@ -49,11 +57,13 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 
 | Library range | Functions | Instructions | Replaced | Verified in the sandbox | Left |
 |---|---|---|---|---|---|
-| XDK audio (XAudio, XMA) | 1,388 | 53,897 | 6 | 0 | 1,382 |
+| XDK audio (XAudio, XMA) | 1,388 | 53,897 | 12 | 0 | 1,376 |
 | XDK Xbox Live and voice (XOnline, XHV) | 956 | 49,754 | 0 | 0 | 956 |
-| XDK D3D runtime | 1,436 | 46,565 | 28 | 0 | 1,408 |
-| C runtime (CRT) | 762 | 45,359 | 23 | 0 | 739 |
-| XAPI (Win32 layer over the kernel and XAM) | 324 | 11,057 | 1 | 0 | 323 |
+| XDK D3D runtime | 1,436 | 46,565 | 66 | 0 | 1,370 |
+| C runtime (CRT) | 762 | 45,359 | 25 | 0 | 737 |
+| XAPI (Win32 layer over the kernel and XAM) | 324 | 11,057 | 5 | 0 | 319 |
+| zlib 1.2.3 | 67 | 7,149 | 0 | 0 | 67 |
+| XDK D3DX and XGraphics (shader compiler) | 45 | 2,435 | 0 | 0 | 45 |
 
 Third-party middleware the game links (physics, AI, scripting, video and the like) is neither the game's own code nor something Any360 provides. It is not rewritten function by function: it stays recompiled, or is replaced by the vendor's library for the target platform (or an open implementation) once the game's code around it is portable.
 
@@ -64,7 +74,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 ## 5. Game code as portable C++
 
-31,875 of 31,875 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+31,763 of 31,763 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
@@ -74,7 +84,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 | code 828xxxxx | 3,084 | 259,750 | 0 | 0 |
 | code 82Bxxxxx | 2,983 | 127,646 | 0 | 0 |
 | code 823xxxxx | 2,895 | 31,620 | 0 | 0 |
-| code 826xxxxx | 2,318 | 103,367 | 0 | 0 |
+| code 826xxxxx | 2,206 | 93,783 | 0 | 0 |
 | code 827xxxxx | 2,191 | 125,469 | 0 | 0 |
 | code 825xxxxx | 1,842 | 62,650 | 0 | 0 |
 

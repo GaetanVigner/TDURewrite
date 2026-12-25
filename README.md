@@ -65,6 +65,16 @@ Frame rate uncapped, the same route every launch (a scripted input replay: intro
 
 <!-- title_readme:progress end -->
 <!-- progress:begin -->
+[![Test Drive Unlimited: rewrite progress](docs/progress/progress.svg)](docs/progress/PROGRESS.md)
+
+| | Where it stands |
+|---|---|
+| **System calls** | 286 of 327 on `any360::sys`, 13 more in Any360 but not bound yet (ReXGlue answers them), 28 stubs (opt-in) |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in) |
+| **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
+| **Game code** | 0 of 31,763 functions rewritten in C++ (0%) |
+
+Updated 2026-12-25, built and tested with Any360 0.1.1439 (73eafb05). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 <!-- title_readme:stages begin 542557e2 -->
@@ -108,16 +118,18 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
 <!-- title_readme:built-on end -->
-<!-- title_readme:running begin 05f9f4c6 -->
+<!-- title_readme:running begin 82128949 -->
 ## Running it
 
-Both bindings are opt-in:
+Any360 system groups / GPU are opt-in by flag; ReXGlue by default (the switch to Any360 by default is on the work branch, not proven yet):
 
 ```
 tdu.exe --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio
 ```
 
 `--any360_gpu=true` draws the whole game through `any360::gfx` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=240` for frame rates above 60); `--any360_sys_groups` puts the Xbox system calls on `any360::sys` (checked to the title screen; driving, saves and sound still to check). The library functions run on `any360::xdk` by default (`--any360_xdk_natives=false` runs the game's own; `--any360_xdk_verify=true` runs both on every call and compares them).
+
+What still runs on ReXGlue with both flags: the runtime base (the recompiled code's context and memory, startup, logging, settings); 13 video calls Any360 has but no binding of it binds yet (VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQuerySystemCommandBuffer, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, VdSetSystemCommandBuffer, XGetVideoMode); and 28 calls the runtime only stubs, 24 of them the `NetDll_Xnp*` network calls (online play only).
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 

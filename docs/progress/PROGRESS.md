@@ -8,11 +8,11 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
-| System calls on `any360::sys` | 0 | 327 | 0% | all eight groups, opt-in on `master`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; sound and rumble still to check by ear and hand |
+| System calls on `any360::sys` | 0 | 327 | 0% | all eight groups, opt-in on `master`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls of these groups still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; ReXGlue's runtime still answers the video calls that no Any360 binding has yet; sound and rumble still to check by ear and hand |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | opt-in on `master`: `--any360_gpu=true` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 0 | 31,763 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 108 | 4,978 | 2.2% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 0 | 31,758 | 0% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 108 | 4,983 | 2.2% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 8,361 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 5,505 | 1,999,820 | 0.3% | PowerPC instructions of the original |
 
@@ -395,18 +395,19 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 829xxxxx | game | 3,669 | 259,575 | 0 | 0 | 3,669 | 0% |
 | code 824xxxxx | game | 9,336 | 258,686 | 0 | 0 | 9,336 | 0% |
 | code 82Bxxxxx | game | 2,983 | 127,646 | 0 | 0 | 2,983 | 0% |
-| code 827xxxxx | game | 2,191 | 125,469 | 0 | 0 | 2,191 | 0% |
+| code 827xxxxx | game | 2,188 | 125,352 | 0 | 0 | 2,188 | 0% |
 | code 826xxxxx | game | 2,206 | 93,783 | 0 | 0 | 2,206 | 0% |
 | code 825xxxxx | game | 1,842 | 62,650 | 0 | 0 | 1,842 | 0% |
 | XDK audio (XAudio, XMA) | library | 1,388 | 53,897 | 12 | 0 | 1,376 | 0.9% |
 | XDK Xbox Live and voice (XOnline, XHV) | library | 956 | 49,754 | 0 | 0 | 956 | 0% |
 | XDK D3D runtime | library | 1,436 | 46,565 | 66 | 0 | 1,370 | 4.6% |
 | C runtime (CRT) | library | 762 | 45,359 | 25 | 0 | 737 | 3.3% |
-| code 823xxxxx | game | 2,895 | 31,620 | 0 | 0 | 2,895 | 0% |
+| code 823xxxxx | game | 2,893 | 31,583 | 0 | 0 | 2,893 | 0% |
 | Bink video | middleware | 205 | 19,653 | 0 | 0 | 205 | 0% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 324 | 11,057 | 5 | 0 | 319 | 1.5% |
 | zlib 1.2.3 | library | 67 | 7,149 | 0 | 0 | 67 | 0% |
 | XDK D3DX and XGraphics (shader compiler) | library | 45 | 2,435 | 0 | 0 | 45 | 0% |
+| library functions among the game code | library | 5 | 154 | 0 | 0 | 5 | 0% |
 
 <details><summary>The 108 rewritten functions</summary>
 

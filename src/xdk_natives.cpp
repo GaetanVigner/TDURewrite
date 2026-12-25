@@ -45,8 +45,10 @@ ANY360_XDK_BIND(8264C998, CrtSptype)
 // (39 calls, none different), it is slower than the function's own code (--any360_xdk_bench: 14.1 -> 17.5 ns, 0.8x).
 ANY360_XDK_BIND(82783FC8, CrtWcscmp)
 ANY360_XDK_BIND(82644158, CrtWcsncpy)
-// atan2 with this build's coefficient table (asin 82641378 waits for a per-address proof: branch d1-wip)
+// asin and atan2 with this build's coefficient tables
+static constexpr ::any360::xdk::CrtAsinBuild kAsin{0x82BA6770};
 static constexpr ::any360::xdk::CrtAtan2Build kAtan2{0x82BA67F8};
+ANY360_XDK_BIND_WITH(82641378, CrtAsin, kAsin)  // asin
 ANY360_XDK_BIND_WITH(82641D30, CrtAtan2, kAtan2)  // atan2
 // The strlen and strcmp built as loops of bytes
 // (sub_82545950, sub_82545700) are Havok's own, inside its code: middleware stays as it is, they are not bound.
@@ -67,11 +69,13 @@ ANY360_XDK_BIND(8266B808, D3dSetShaderConstants)
 // XAudio's mix with a volume ramp.
 ANY360_XDK_BIND(826B50B8, XAudioMixRamp)
 // XAudio's fill of a block's buffer with its value, one build a size (floats).
+ANY360_XDK_BIND_WITH(826B9EA0, XAudioFill, 128)
 ANY360_XDK_BIND_WITH(826B9F70, XAudioFill, 256)
 ANY360_XDK_BIND_WITH(826B9E38, XAudioFill, 512)
 ANY360_XDK_BIND_WITH(826B9FD8, XAudioFill, 1024)
 ANY360_XDK_BIND_WITH(826B9F08, XAudioFill, 2048)
 ANY360_XDK_BIND_WITH(826BA040, XAudioFill, 4096)
+ANY360_XDK_BIND_WITH(826B9DD0, XAudioFill, 16384)
 // XAudio's mix (its lock 0x82C20700, XMemSet's step global 0x82BA94A4) and its I3DL2 reverb (build D), vmaddfp fused:
 // the lines of Any360's tools/xaudio_bindings.py.
 ANY360_XDK_BIND_XAUDIO_MIX(826B5240, 0x82C20700, 0x82BA94A4, kFused)

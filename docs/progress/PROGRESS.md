@@ -1,6 +1,6 @@
 # Test Drive Unlimited: rewrite progress
 
-Generated on 2026-12-14 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.783 (1d43e9e4). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1439 (73eafb05). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -8,29 +8,29 @@ Generated on 2026-12-14 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
-| System calls on `any360::sys` | 303 | 327 | 93% | all eight groups, opt-in on `master`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; sound and rumble still to check by ear and hand |
-| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 285 | 100% | opt-in on `master`: `--any360_gpu=true` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each) |
+| System calls on `any360::sys` | 286 | 327 | 87% | all eight groups, opt-in on `master`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; sound and rumble still to check by ear and hand |
+| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | opt-in on `master`: `--any360_gpu=true` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 0 | 31,875 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 58 | 4,866 | 1.2% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 0 | 31,763 | 0% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 108 | 4,978 | 2.2% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 8,361 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 2,216 | 1,999,820 | 0.1% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 5,505 | 1,999,820 | 0.3% | PowerPC instructions of the original |
 
 ## System calls
 
-The 327 kernel and XAM functions the title imports, by the group a title switches to `any360::sys` at once. **any360**: on any360::sys in this title. **ready**: native in Any360, not switched on in this title yet. **runtime**: ReXGlue's runtime. **stub**: a stub in every runtime. **missing**: provided by nothing.
+The 327 kernel and XAM functions the title imports, by the group a title switches to `any360::sys` at once. **any360**: on any360::sys in this title. **ready**: native in Any360, not switched on in this title yet. **unbound**: native in Any360, bound by nothing yet: ReXGlue's runtime answers it. **runtime**: ReXGlue's runtime, not in Any360. **stub**: a stub in every runtime. **missing**: provided by nothing.
 
-| Group | any360 | ready | runtime | stub | missing | Total |
-|---|---|---|---|---|---|---|
-| stateless | 33 | 0 | 0 | 0 | 0 | 33 |
-| files | 15 | 0 | 0 | 0 | 0 | 15 |
-| objects | 27 | 0 | 0 | 0 | 0 | 27 |
-| threads | 35 | 0 | 0 | 0 | 0 | 35 |
-| memory | 18 | 0 | 0 | 0 | 0 | 18 |
-| xam | 140 | 0 | 0 | 24 | 0 | 164 |
-| input | 4 | 0 | 0 | 0 | 0 | 4 |
-| audio | 8 | 0 | 0 | 0 | 0 | 8 |
-| video | 23 | 0 | 0 | 0 | 0 | 23 |
+| Group | any360 | ready | unbound | runtime | stub | missing | Total |
+|---|---|---|---|---|---|---|---|
+| stateless | 33 | 0 | 0 | 0 | 0 | 0 | 33 |
+| files | 15 | 0 | 0 | 0 | 0 | 0 | 15 |
+| objects | 27 | 0 | 0 | 0 | 0 | 0 | 27 |
+| threads | 35 | 0 | 0 | 0 | 0 | 0 | 35 |
+| memory | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
+| xam | 136 | 0 | 0 | 0 | 28 | 0 | 164 |
+| input | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
+| audio | 8 | 0 | 0 | 0 | 0 | 0 | 8 |
+| video | 10 | 0 | 13 | 0 | 0 | 0 | 23 |
 
 <details><summary>Every call</summary>
 
@@ -187,7 +187,7 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 | xam | xam | `NetDll_XNetDnsLookup` | any360 |
 | xam | xam | `NetDll_XNetDnsRelease` | any360 |
 | xam | xam | `NetDll_XNetGetBroadcastVersionStatus` | any360 |
-| xam | xam | `NetDll_XNetGetConnectStatus` | any360 |
+| xam | xam | `NetDll_XNetGetConnectStatus` | stub |
 | xam | xam | `NetDll_XNetGetDebugXnAddr` | any360 |
 | xam | xam | `NetDll_XNetGetEthernetLinkStatus` | any360 |
 | xam | xam | `NetDll_XNetGetOpt` | any360 |
@@ -201,13 +201,13 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 | xam | xam | `NetDll_XNetQosRelease` | any360 |
 | xam | xam | `NetDll_XNetQosServiceLookup` | any360 |
 | xam | xam | `NetDll_XNetRandom` | any360 |
-| xam | xam | `NetDll_XNetRegisterKey` | any360 |
+| xam | xam | `NetDll_XNetRegisterKey` | stub |
 | xam | xam | `NetDll_XNetServerToInAddr` | any360 |
-| xam | xam | `NetDll_XNetSetOpt` | any360 |
+| xam | xam | `NetDll_XNetSetOpt` | stub |
 | xam | xam | `NetDll_XNetStartup` | any360 |
 | xam | xam | `NetDll_XNetTsAddrToInAddr` | any360 |
 | xam | xam | `NetDll_XNetUnregisterInAddr` | any360 |
-| xam | xam | `NetDll_XNetUnregisterKey` | any360 |
+| xam | xam | `NetDll_XNetUnregisterKey` | stub |
 | xam | xam | `NetDll_XNetXnAddrToInAddr` | any360 |
 | xam | xam | `NetDll_XNetXnAddrToMachineId` | any360 |
 | xam | xam | `NetDll_XnpCapture` | stub |
@@ -341,28 +341,28 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 | audio | xboxkrnl | `XMACreateContext` | any360 |
 | audio | xboxkrnl | `XMAReleaseContext` | any360 |
 | video | xboxkrnl | `VdCallGraphicsNotificationRoutines` | any360 |
-| video | xboxkrnl | `VdEnableDisableClockGating` | any360 |
+| video | xboxkrnl | `VdEnableDisableClockGating` | unbound |
 | video | xboxkrnl | `VdEnableRingBufferRPtrWriteBack` | any360 |
-| video | xboxkrnl | `VdGetCurrentDisplayGamma` | any360 |
-| video | xboxkrnl | `VdGetCurrentDisplayInformation` | any360 |
+| video | xboxkrnl | `VdGetCurrentDisplayGamma` | unbound |
+| video | xboxkrnl | `VdGetCurrentDisplayInformation` | unbound |
 | video | xboxkrnl | `VdGetSystemCommandBuffer` | any360 |
 | video | xboxkrnl | `VdInitializeEngines` | any360 |
 | video | xboxkrnl | `VdInitializeRingBuffer` | any360 |
 | video | xboxkrnl | `VdInitializeScalerCommandBuffer` | any360 |
-| video | xboxkrnl | `VdIsHSIOTrainingSucceeded` | any360 |
-| video | xboxkrnl | `VdPersistDisplay` | any360 |
-| video | xboxkrnl | `VdQuerySystemCommandBuffer` | any360 |
-| video | xboxkrnl | `VdQueryVideoFlags` | any360 |
-| video | xboxkrnl | `VdQueryVideoMode` | any360 |
-| video | xboxkrnl | `VdRetrainEDRAM` | any360 |
-| video | xboxkrnl | `VdRetrainEDRAMWorker` | any360 |
-| video | xboxkrnl | `VdSetDisplayMode` | any360 |
+| video | xboxkrnl | `VdIsHSIOTrainingSucceeded` | unbound |
+| video | xboxkrnl | `VdPersistDisplay` | unbound |
+| video | xboxkrnl | `VdQuerySystemCommandBuffer` | unbound |
+| video | xboxkrnl | `VdQueryVideoFlags` | unbound |
+| video | xboxkrnl | `VdQueryVideoMode` | unbound |
+| video | xboxkrnl | `VdRetrainEDRAM` | unbound |
+| video | xboxkrnl | `VdRetrainEDRAMWorker` | unbound |
+| video | xboxkrnl | `VdSetDisplayMode` | unbound |
 | video | xboxkrnl | `VdSetGraphicsInterruptCallback` | any360 |
-| video | xboxkrnl | `VdSetSystemCommandBuffer` | any360 |
+| video | xboxkrnl | `VdSetSystemCommandBuffer` | unbound |
 | video | xboxkrnl | `VdSetSystemCommandBufferGpuIdentifierAddress` | any360 |
 | video | xboxkrnl | `VdShutdownEngines` | any360 |
 | video | xboxkrnl | `VdSwap` | any360 |
-| video | xam | `XGetVideoMode` | any360 |
+| video | xam | `XGetVideoMode` | unbound |
 
 </details>
 
@@ -380,7 +380,7 @@ What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a titl
 | shader ALU vector | 30 | 0 | 30 |
 | shader control flow | 16 | 0 | 16 |
 | shader fetch | 9 | 0 | 9 |
-| texture formats | 42 | 0 | 42 |
+| texture formats | 42 | 1 | 43 |
 | vertex formats | 15 | 0 | 15 |
 
 ## Game code
@@ -396,17 +396,19 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 824xxxxx | game | 9,336 | 258,686 | 0 | 0 | 9,336 | 0% |
 | code 82Bxxxxx | game | 2,983 | 127,646 | 0 | 0 | 2,983 | 0% |
 | code 827xxxxx | game | 2,191 | 125,469 | 0 | 0 | 2,191 | 0% |
-| code 826xxxxx | game | 2,318 | 103,367 | 0 | 0 | 2,318 | 0% |
+| code 826xxxxx | game | 2,206 | 93,783 | 0 | 0 | 2,206 | 0% |
 | code 825xxxxx | game | 1,842 | 62,650 | 0 | 0 | 1,842 | 0% |
-| XDK audio (XAudio, XMA) | library | 1,388 | 53,897 | 6 | 0 | 1,382 | 0.4% |
+| XDK audio (XAudio, XMA) | library | 1,388 | 53,897 | 12 | 0 | 1,376 | 0.9% |
 | XDK Xbox Live and voice (XOnline, XHV) | library | 956 | 49,754 | 0 | 0 | 956 | 0% |
-| XDK D3D runtime | library | 1,436 | 46,565 | 28 | 0 | 1,408 | 1.9% |
-| C runtime (CRT) | library | 762 | 45,359 | 23 | 0 | 739 | 3.0% |
+| XDK D3D runtime | library | 1,436 | 46,565 | 66 | 0 | 1,370 | 4.6% |
+| C runtime (CRT) | library | 762 | 45,359 | 25 | 0 | 737 | 3.3% |
 | code 823xxxxx | game | 2,895 | 31,620 | 0 | 0 | 2,895 | 0% |
 | Bink video | middleware | 205 | 19,653 | 0 | 0 | 205 | 0% |
-| XAPI (Win32 layer over the kernel and XAM) | library | 324 | 11,057 | 1 | 0 | 323 | 0.3% |
+| XAPI (Win32 layer over the kernel and XAM) | library | 324 | 11,057 | 5 | 0 | 319 | 1.5% |
+| zlib 1.2.3 | library | 67 | 7,149 | 0 | 0 | 67 | 0% |
+| XDK D3DX and XGraphics (shader compiler) | library | 45 | 2,435 | 0 | 0 | 45 | 0% |
 
-<details><summary>The 58 rewritten functions</summary>
+<details><summary>The 108 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
@@ -416,7 +418,9 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82640938` | C runtime (CRT) | 5 | `CrtTolower` | xdk_natives.cpp |
 | `82640DC0` | C runtime (CRT) | 8 | `CrtWcscpy` | xdk_natives.cpp |
 | `82640DE0` | C runtime (CRT) | 22 | `CrtStrrchr` | xdk_natives.cpp |
+| `82641378` | C runtime (CRT) | 134 | `CrtAsin` | xdk_natives.cpp |
 | `82641450` | C runtime (CRT) | 15 | `CrtStrchr` | xdk_natives.cpp |
+| `82641D30` | C runtime (CRT) | 202 | `CrtAtan2` | xdk_natives.cpp |
 | `826431B0` | C runtime (CRT) | 9 | `CrtWcslen` | xdk_natives.cpp |
 | `82644078` | C runtime (CRT) | 166 | `CrtStrstr` | xdk_natives.cpp |
 | `82644140` | C runtime (CRT) | 5 | `CrtToupper` | xdk_natives.cpp |
@@ -433,35 +437,83 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82654378` | C runtime (CRT) | 17 | `CrtIsnan` | xdk_natives.cpp |
 | `82665740` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82665770` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82665858` | XDK D3D runtime | 32 | `D3dState` | xdk_natives.cpp |
+| `826658E8` | XDK D3D runtime | 31 | `D3dState` | xdk_natives.cpp |
+| `82665978` | XDK D3D runtime | 31 | `D3dState` | xdk_natives.cpp |
+| `82665A08` | XDK D3D runtime | 31 | `D3dState` | xdk_natives.cpp |
+| `82665A98` | XDK D3D runtime | 23 | `D3dState` | xdk_natives.cpp |
+| `82665B08` | XDK D3D runtime | 23 | `D3dState` | xdk_natives.cpp |
+| `82665B78` | XDK D3D runtime | 23 | `D3dState` | xdk_natives.cpp |
 | `82665BE8` | XDK D3D runtime | 33 | `D3dState` | xdk_natives.cpp |
 | `82665CE8` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82665D18` | XDK D3D runtime | 38 | `D3dState` | xdk_natives.cpp |
 | `82665DB0` | XDK D3D runtime | 32 | `D3dState` | xdk_natives.cpp |
 | `82665E78` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82665F70` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82666020` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82666050` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82666100` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82666248` | XDK D3D runtime | 41 | `D3dState` | xdk_natives.cpp |
 | `82666310` | XDK D3D runtime | 38 | `D3dState` | xdk_natives.cpp |
 | `826663B8` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82666A50` | XDK D3D runtime | 16 | `D3dState` | xdk_natives.cpp |
 | `82666F40` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82666F70` | XDK D3D runtime | 5 | `D3dState` | xdk_natives.cpp |
 | `82666F90` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82666FC0` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `826670B0` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `826670E0` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82667110` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82667130` | XDK D3D runtime | 3 | `D3dState` | xdk_natives.cpp |
+| `82667140` | XDK D3D runtime | 5 | `D3dState` | xdk_natives.cpp |
+| `82667190` | XDK D3D runtime | 48 | `D3dState` | xdk_natives.cpp |
+| `82667280` | XDK D3D runtime | 34 | `D3dState` | xdk_natives.cpp |
+| `82667318` | XDK D3D runtime | 48 | `D3dState` | xdk_natives.cpp |
+| `82667408` | XDK D3D runtime | 33 | `D3dState` | xdk_natives.cpp |
+| `826674A0` | XDK D3D runtime | 15 | `D3dState` | xdk_natives.cpp |
+| `82667590` | XDK D3D runtime | 26 | `D3dState` | xdk_natives.cpp |
+| `82667850` | XDK D3D runtime | 19 | `D3dState` | xdk_natives.cpp |
+| `826678C0` | XDK D3D runtime | 14 | `D3dState` | xdk_natives.cpp |
 | `826678F8` | XDK D3D runtime | 5 | `D3dState` | xdk_natives.cpp |
+| `82667910` | XDK D3D runtime | 14 | `D3dState` | xdk_natives.cpp |
 | `82667948` | XDK D3D runtime | 5 | `D3dState` | xdk_natives.cpp |
+| `82667960` | XDK D3D runtime | 14 | `D3dState` | xdk_natives.cpp |
+| `826679B0` | XDK D3D runtime | 15 | `D3dState` | xdk_natives.cpp |
+| `82667A08` | XDK D3D runtime | 15 | `D3dState` | xdk_natives.cpp |
+| `82667A60` | XDK D3D runtime | 15 | `D3dState` | xdk_natives.cpp |
+| `82667AB8` | XDK D3D runtime | 15 | `D3dState` | xdk_natives.cpp |
+| `82667EA0` | XDK D3D runtime | 73 | `D3dState` | xdk_natives.cpp |
 | `82668050` | XDK D3D runtime | 36 | `D3dState` | xdk_natives.cpp |
+| `82668368` | XDK D3D runtime | 20 | `D3dState` | xdk_natives.cpp |
+| `8266B6D0` | XDK D3D runtime | 75 | `D3dState` | xdk_natives.cpp |
 | `8266B808` | XDK D3D runtime | 64 | `D3dSetShaderConstants` | xdk_natives.cpp |
+| `8266C1F0` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82670A80` | XDK D3D runtime | 38 | `D3dState` | xdk_natives.cpp |
 | `82670E48` | XDK D3D runtime | 38 | `D3dState` | xdk_natives.cpp |
+| `826710D0` | XDK D3D runtime | 67 | `D3dState` | xdk_natives.cpp |
+| `82673358` | XDK D3D runtime | 94 | `D3dState` | xdk_natives.cpp |
 | `826737B8` | XDK D3D runtime | 45 | `D3dGpuWaitStep` | xdk_natives.cpp |
 | `826786D0` | XDK D3D runtime | 35 | `D3dState` | xdk_natives.cpp |
+| `82679150` | XDK D3D runtime | 29 | `ResourceAddRefOrOriginal` | xdk_natives.cpp |
+| `826791C8` | XDK D3D runtime | 32 | `ResourceReleaseOrOriginal` | xdk_natives.cpp |
+| `82679470` | XDK D3D runtime | 4 | `D3dState` | xdk_natives.cpp |
+| `826809C8` | XDK D3D runtime | 26 | `D3dState` | xdk_natives.cpp |
 | `8268DB50` | XDK D3D runtime | 48 | `D3dDirtyWords` | xdk_natives.cpp |
 | `8268DEF0` | XDK D3D runtime | 91 | `D3dDirtyConstants` | xdk_natives.cpp |
 | `8268F160` | XDK D3D runtime | 37 | `D3dState` | xdk_natives.cpp |
+| `82694A68` | XAPI (Win32 layer over the kernel and XAM) | 1 | `XapiGetLastError` | xdk_natives.cpp |
 | `82696950` | XAPI (Win32 layer over the kernel and XAM) | 204 | `XMemCpy` | xdk_natives.cpp |
+| `82697018` | XAPI (Win32 layer over the kernel and XAM) | 6 | `XapiSetLastError` | xdk_natives.cpp |
+| `82697068` | XAPI (Win32 layer over the kernel and XAM) | 8 | `XapiGetLastError` | xdk_natives.cpp |
+| `82697088` | XAPI (Win32 layer over the kernel and XAM) | 1 | `XapiSetLastError` | xdk_natives.cpp |
+| `826A88F8` | XDK audio (XAudio, XMA) | 77 | `ANY360_XDK_BIND_XAUDIO_XMA_SUBMIT` | xdk_natives.cpp |
+| `826B2260` | XDK audio (XAudio, XMA) | 1453 | `ANY360_XDK_BIND_XAUDIO_I3DL2` | xdk_natives.cpp |
+| `826B39C0` | XDK audio (XAudio, XMA) | 80 | `ANY360_XDK_BIND_XAUDIO_I3DL2_PROCESS` | xdk_natives.cpp |
 | `826B50B8` | XDK audio (XAudio, XMA) | 63 | `XAudioMixRamp` | xdk_natives.cpp |
+| `826B5240` | XDK audio (XAudio, XMA) | 255 | `ANY360_XDK_BIND_XAUDIO_MIX` | xdk_natives.cpp |
+| `826B9DD0` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_natives.cpp |
 | `826B9E38` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_natives.cpp |
+| `826B9EA0` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_natives.cpp |
 | `826B9F08` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_natives.cpp |
 | `826B9F70` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_natives.cpp |
 | `826B9FD8` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_natives.cpp |

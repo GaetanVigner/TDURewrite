@@ -4,22 +4,71 @@ Generated on 2026-12-25 with [PROGRESS.md](PROGRESS.md). The rewrite is done whe
 
 ## 1. System calls on any360::sys
 
-286 of 327 imports run on `any360::sys`; 41 do not yet.
+0 of 327 imports run on `any360::sys`; 327 do not yet.
 
-| Group | Calls to switch | Ready in Any360 | In Any360, not bound | Missing in Any360 |
-|---|---|---|---|---|
-| xam | 28 | 0 | 0 | 28 |
-| video | 13 | 0 | 13 | 0 |
+| Group | Calls to switch | Opt-in | Ready in Any360 | In Any360, not bound | Missing in Any360 |
+|---|---|---|---|---|---|
+| stateless | 33 | 33 | 0 | 0 | 0 |
+| files | 15 | 15 | 0 | 0 | 0 |
+| objects | 27 | 27 | 0 | 0 | 0 |
+| threads | 35 | 35 | 0 | 0 | 0 |
+| memory | 18 | 18 | 0 | 0 | 0 |
+| xam | 164 | 136 | 0 | 0 | 28 |
+| input | 4 | 4 | 0 | 0 | 0 |
+| audio | 8 | 8 | 0 | 0 | 0 |
+| video | 23 | 10 | 0 | 13 | 0 |
 
-<details><summary>xam: 28 calls</summary>
+<details><summary>stateless: 33 calls</summary>
 
-`NetDll_XNetGetConnectStatus` (stub) `NetDll_XNetRegisterKey` (stub) `NetDll_XNetSetOpt` (stub) `NetDll_XNetUnregisterKey` (stub) `NetDll_XnpCapture` (stub) `NetDll_XnpConfig` (stub) `NetDll_XnpConfigUPnP` (stub) `NetDll_XnpEthernetInterceptRecv` (stub) `NetDll_XnpEthernetInterceptSetCallbacks` (stub) `NetDll_XnpEthernetInterceptXmit` (stub) `NetDll_XnpGetActiveSocketList` (stub) `NetDll_XnpGetConfigStatus` (stub) `NetDll_XnpGetVlanXboxName` (stub) `NetDll_XnpLoadConfigParams` (stub) `NetDll_XnpLoadMachineAccount` (stub) `NetDll_XnpLogonClearQEvent` (stub) `NetDll_XnpLogonGetQFlags` (stub) `NetDll_XnpLogonGetQVals` (stub) `NetDll_XnpLogonSetPState` (stub) `NetDll_XnpLogonSetQEvent` (stub) `NetDll_XnpLogonSetQFlags` (stub) `NetDll_XnpLogonSetQVals` (stub) `NetDll_XnpNoteSystemTime` (stub) `NetDll_XnpRegisterKeyForCallerType` (stub) `NetDll_XnpSaveConfigParams` (stub) `NetDll_XnpSaveMachineAccount` (stub) `NetDll_XnpSetVlanXboxName` (stub) `NetDll_XnpUnregisterKeyForCallerType` (stub)
+`DbgBreakPoint` (opt-in) `DbgPrint` (opt-in) `ExGetXConfigSetting` (opt-in) `KeBugCheck` (opt-in) `KeBugCheckEx` (opt-in) `KeEnableFpuExceptions` (opt-in) `RtlCaptureContext` (opt-in) `RtlCompareMemory` (opt-in) `RtlCompareMemoryUlong` (opt-in) `RtlFillMemoryUlong` (opt-in) `RtlImageXexHeaderField` (opt-in) `RtlInitAnsiString` (opt-in) `RtlInitUnicodeString` (opt-in) `RtlMultiByteToUnicodeN` (opt-in) `RtlNtStatusToDosError` (opt-in) `RtlRaiseException` (opt-in) `RtlTimeFieldsToTime` (opt-in) `RtlTimeToTimeFields` (opt-in) `RtlUnicodeToMultiByteN` (opt-in) `RtlUnwind` (opt-in) `XGetAVPack` (opt-in) `XGetGameRegion` (opt-in) `XGetLanguage` (opt-in) `XamGetExecutionId` (opt-in) `XamGetSystemVersion` (opt-in) `XamVoiceClose` (opt-in) `XamVoiceCreate` (opt-in) `XamVoiceHeadsetPresent` (opt-in) `XamVoiceSubmitPacket` (opt-in) `__C_specific_handler` (opt-in) `_vsnprintf` (opt-in) `sprintf` (opt-in) `vsprintf` (opt-in)
 
 </details>
 
-<details><summary>video: 13 calls</summary>
+<details><summary>files: 15 calls</summary>
 
-`VdEnableDisableClockGating` (unbound) `VdGetCurrentDisplayGamma` (unbound) `VdGetCurrentDisplayInformation` (unbound) `VdIsHSIOTrainingSucceeded` (unbound) `VdPersistDisplay` (unbound) `VdQuerySystemCommandBuffer` (unbound) `VdQueryVideoFlags` (unbound) `VdQueryVideoMode` (unbound) `VdRetrainEDRAM` (unbound) `VdRetrainEDRAMWorker` (unbound) `VdSetDisplayMode` (unbound) `VdSetSystemCommandBuffer` (unbound) `XGetVideoMode` (unbound)
+`NtCreateFile` (opt-in) `NtCreateIoCompletion` (opt-in) `NtDeviceIoControlFile` (opt-in) `NtFlushBuffersFile` (opt-in) `NtOpenFile` (opt-in) `NtQueryDirectoryFile` (opt-in) `NtQueryInformationFile` (opt-in) `NtQueryVolumeInformationFile` (opt-in) `NtReadFile` (opt-in) `NtReadFileScatter` (opt-in) `NtRemoveIoCompletion` (opt-in) `NtSetInformationFile` (opt-in) `NtSetIoCompletion` (opt-in) `NtWriteFile` (opt-in) `NtWriteFileGather` (opt-in)
+
+</details>
+
+<details><summary>objects: 27 calls</summary>
+
+`KeInitializeSemaphore` (opt-in) `KeReleaseSemaphore` (opt-in) `KeResetEvent` (opt-in) `KeSetEvent` (opt-in) `KeWaitForMultipleObjects` (opt-in) `KeWaitForSingleObject` (opt-in) `NtCancelTimer` (opt-in) `NtClearEvent` (opt-in) `NtClose` (opt-in) `NtCreateEvent` (opt-in) `NtCreateMutant` (opt-in) `NtCreateSemaphore` (opt-in) `NtCreateTimer` (opt-in) `NtDuplicateObject` (opt-in) `NtPulseEvent` (opt-in) `NtReleaseMutant` (opt-in) `NtReleaseSemaphore` (opt-in) `NtSetEvent` (opt-in) `NtSetTimerEx` (opt-in) `NtSignalAndWaitForSingleObjectEx` (opt-in) `NtWaitForMultipleObjectsEx` (opt-in) `NtWaitForSingleObjectEx` (opt-in) `ObDereferenceObject` (opt-in) `ObLookupThreadByThreadId` (opt-in) `ObOpenObjectByName` (opt-in) `ObOpenObjectByPointer` (opt-in) `ObReferenceObjectByHandle` (opt-in)
+
+</details>
+
+<details><summary>threads: 35 calls</summary>
+
+`ExCreateThread` (opt-in) `ExTerminateThread` (opt-in) `HalReturnToFirmware` (opt-in) `KeAcquireSpinLockAtRaisedIrql` (opt-in) `KeDelayExecutionThread` (opt-in) `KeEnterCriticalRegion` (opt-in) `KeGetCurrentProcessType` (opt-in) `KeLeaveCriticalRegion` (opt-in) `KeQueryBasePriorityThread` (opt-in) `KeQueryPerformanceFrequency` (opt-in) `KeQuerySystemTime` (opt-in) `KeRaiseIrqlToDpcLevel` (opt-in) `KeReleaseSpinLockFromRaisedIrql` (opt-in) `KeResumeThread` (opt-in) `KeSetAffinityThread` (opt-in) `KeSetBasePriorityThread` (opt-in) `KeSetDisableBoostThread` (opt-in) `KeTlsAlloc` (opt-in) `KeTlsFree` (opt-in) `KeTlsGetValue` (opt-in) `KeTlsSetValue` (opt-in) `KeTryToAcquireSpinLockAtRaisedIrql` (opt-in) `KfAcquireSpinLock` (opt-in) `KfLowerIrql` (opt-in) `KfReleaseSpinLock` (opt-in) `KiApcNormalRoutineNop` (opt-in) `NtQueueApcThread` (opt-in) `NtResumeThread` (opt-in) `NtSuspendThread` (opt-in) `RtlEnterCriticalSection` (opt-in) `RtlInitializeCriticalSection` (opt-in) `RtlInitializeCriticalSectionAndSpinCount` (opt-in) `RtlLeaveCriticalSection` (opt-in) `RtlTryEnterCriticalSection` (opt-in) `XexUnloadImageAndExitThread` (opt-in)
+
+</details>
+
+<details><summary>memory: 18 calls</summary>
+
+`ExAllocatePoolWithTag` (opt-in) `ExFreePool` (opt-in) `KeLockL2` (opt-in) `KeUnlockL2` (opt-in) `MmAllocatePhysicalMemory` (opt-in) `MmAllocatePhysicalMemoryEx` (opt-in) `MmFreePhysicalMemory` (opt-in) `MmGetPhysicalAddress` (opt-in) `MmQueryAddressProtect` (opt-in) `MmQueryAllocationSize` (opt-in) `MmSetAddressProtect` (opt-in) `NtAllocateVirtualMemory` (opt-in) `NtFreeVirtualMemory` (opt-in) `NtQueryVirtualMemory` (opt-in) `RtlFreeAnsiString` (opt-in) `RtlUnicodeStringToAnsiString` (opt-in) `XamAlloc` (opt-in) `XamFree` (opt-in)
+
+</details>
+
+<details><summary>xam: 164 calls</summary>
+
+`ExRegisterTitleTerminateNotification` (opt-in) `NetDll_WSACancelOverlappedIO` (opt-in) `NetDll_WSACleanup` (opt-in) `NetDll_WSACloseEvent` (opt-in) `NetDll_WSACreateEvent` (opt-in) `NetDll_WSAEventSelect` (opt-in) `NetDll_WSAGetLastError` (opt-in) `NetDll_WSAGetOverlappedResult` (opt-in) `NetDll_WSARecv` (opt-in) `NetDll_WSARecvFrom` (opt-in) `NetDll_WSAResetEvent` (opt-in) `NetDll_WSASend` (opt-in) `NetDll_WSASendTo` (opt-in) `NetDll_WSASetEvent` (opt-in) `NetDll_WSASetLastError` (opt-in) `NetDll_WSAStartup` (opt-in) `NetDll_WSAWaitForMultipleEvents` (opt-in) `NetDll_XNetCleanup` (opt-in) `NetDll_XNetConnect` (opt-in) `NetDll_XNetCreateKey` (opt-in) `NetDll_XNetDnsLookup` (opt-in) `NetDll_XNetDnsRelease` (opt-in) `NetDll_XNetGetBroadcastVersionStatus` (opt-in) `NetDll_XNetGetConnectStatus` (stub) `NetDll_XNetGetDebugXnAddr` (opt-in) `NetDll_XNetGetEthernetLinkStatus` (opt-in) `NetDll_XNetGetOpt` (opt-in) `NetDll_XNetGetTitleXnAddr` (opt-in) `NetDll_XNetInAddrToServer` (opt-in) `NetDll_XNetInAddrToString` (opt-in) `NetDll_XNetInAddrToXnAddr` (opt-in) `NetDll_XNetQosGetListenStats` (opt-in) `NetDll_XNetQosListen` (opt-in) `NetDll_XNetQosLookup` (opt-in) `NetDll_XNetQosRelease` (opt-in) `NetDll_XNetQosServiceLookup` (opt-in) `NetDll_XNetRandom` (opt-in) `NetDll_XNetRegisterKey` (stub) `NetDll_XNetServerToInAddr` (opt-in) `NetDll_XNetSetOpt` (stub) `NetDll_XNetStartup` (opt-in) `NetDll_XNetTsAddrToInAddr` (opt-in) `NetDll_XNetUnregisterInAddr` (opt-in) `NetDll_XNetUnregisterKey` (stub) `NetDll_XNetXnAddrToInAddr` (opt-in) `NetDll_XNetXnAddrToMachineId` (opt-in) `NetDll_XnpCapture` (stub) `NetDll_XnpConfig` (stub) `NetDll_XnpConfigUPnP` (stub) `NetDll_XnpEthernetInterceptRecv` (stub) `NetDll_XnpEthernetInterceptSetCallbacks` (stub) `NetDll_XnpEthernetInterceptXmit` (stub) `NetDll_XnpGetActiveSocketList` (stub) `NetDll_XnpGetConfigStatus` (stub) `NetDll_XnpGetVlanXboxName` (stub) `NetDll_XnpLoadConfigParams` (stub) `NetDll_XnpLoadMachineAccount` (stub) `NetDll_XnpLogonClearQEvent` (stub) `NetDll_XnpLogonGetQFlags` (stub) `NetDll_XnpLogonGetQVals` (stub) `NetDll_XnpLogonGetStatus` (opt-in) `NetDll_XnpLogonSetPState` (stub) `NetDll_XnpLogonSetQEvent` (stub) `NetDll_XnpLogonSetQFlags` (stub) `NetDll_XnpLogonSetQVals` (stub) `NetDll_XnpNoteSystemTime` (stub) `NetDll_XnpRegisterKeyForCallerType` (stub) `NetDll_XnpSaveConfigParams` (stub) `NetDll_XnpSaveMachineAccount` (stub) `NetDll_XnpSetVlanXboxName` (stub) `NetDll_XnpUnregisterKeyForCallerType` (stub) `NetDll___WSAFDIsSet` (opt-in) `NetDll_accept` (opt-in) `NetDll_bind` (opt-in) `NetDll_closesocket` (opt-in) `NetDll_connect` (opt-in) `NetDll_getpeername` (opt-in) `NetDll_getsockname` (opt-in) `NetDll_getsockopt` (opt-in) `NetDll_inet_addr` (opt-in) `NetDll_ioctlsocket` (opt-in) `NetDll_listen` (opt-in) `NetDll_recv` (opt-in) `NetDll_recvfrom` (opt-in) `NetDll_select` (opt-in) `NetDll_send` (opt-in) `NetDll_sendto` (opt-in) `NetDll_setsockopt` (opt-in) `NetDll_shutdown` (opt-in) `NetDll_socket` (opt-in) `Refresh` (opt-in) `XMsgCancelIORequest` (opt-in) `XMsgInProcessCall` (opt-in) `XMsgStartIORequest` (opt-in) `XMsgStartIORequestEx` (opt-in) `XMsgSystemProcessCall` (opt-in) `XNetLogonGetMachineID` (opt-in) `XNetLogonGetTitleID` (opt-in) `XNotifyGetNext` (opt-in) `XNotifyPositionUI` (opt-in) `XamContentClose` (opt-in) `XamContentCreate` (opt-in) `XamContentCreateDeviceEnumerator` (opt-in) `XamContentCreateEnumerator` (opt-in) `XamContentCreateEx` (opt-in) `XamContentDelete` (opt-in) `XamContentFlush` (opt-in) `XamContentGetCreator` (opt-in) `XamContentGetDeviceData` (opt-in) `XamContentGetDeviceName` (opt-in) `XamContentGetDeviceState` (opt-in) `XamContentGetLicenseMask` (opt-in) `XamContentGetThumbnail` (opt-in) `XamContentInstall` (opt-in) `XamContentLaunchImage` (opt-in) `XamContentResolve` (opt-in) `XamContentSetThumbnail` (opt-in) `XamCreateEnumeratorHandle` (opt-in) `XamEnumerate` (opt-in) `XamGetPrivateEnumStructureFromHandle` (opt-in) `XamLoaderLaunchTitle` (opt-in) `XamLoaderTerminateTitle` (opt-in) `XamNotifyCreateListener` (opt-in) `XamParseGamerTileKey` (opt-in) `XamReadTileToTexture` (opt-in) `XamSessionCreateHandle` (opt-in) `XamSessionRefObjByHandle` (opt-in) `XamShowAchievementsUI` (opt-in) `XamShowDeviceSelectorUI` (opt-in) `XamShowDirtyDiscErrorUI` (opt-in) `XamShowFriendRequestUI` (opt-in) `XamShowFriendsUI` (opt-in) `XamShowGameInviteUI` (opt-in) `XamShowGamerCardUIForXUID` (opt-in) `XamShowKeyboardUI` (opt-in) `XamShowMarketplaceUI` (opt-in) `XamShowMessageBoxUI` (opt-in) `XamShowMessageBoxUIEx` (opt-in) `XamShowMessageComposeUI` (opt-in) `XamShowMessagesUI` (opt-in) `XamShowPlayerReviewUI` (opt-in) `XamShowPlayersUI` (opt-in) `XamShowQuickChatUI` (opt-in) `XamShowSigninUI` (opt-in) `XamShowSigninUIp` (opt-in) `XamShowVoiceMailUI` (opt-in) `XamUserAreUsersFriends` (opt-in) `XamUserCheckPrivilege` (opt-in) `XamUserCreateAchievementEnumerator` (opt-in) `XamUserCreateStatsEnumerator` (opt-in) `XamUserGetMembershipTierFromXUID` (opt-in) `XamUserGetName` (opt-in) `XamUserGetOnlineCountryFromXUID` (opt-in) `XamUserGetSigninState` (opt-in) `XamUserGetXUID` (opt-in) `XamUserReadProfileSettings` (opt-in) `XamUserWriteProfileSettings` (opt-in) `XamWriteGamerTile` (opt-in) `XexCheckExecutablePrivilege` (opt-in) `XexGetModuleHandle` (opt-in) `XexGetModuleSection` (opt-in) `XexGetProcedureAddress` (opt-in) `XexLoadImage` (opt-in) `XexUnloadImage` (opt-in)
+
+</details>
+
+<details><summary>input: 4 calls</summary>
+
+`XamInputGetCapabilities` (opt-in) `XamInputGetKeystrokeEx` (opt-in) `XamInputGetState` (opt-in) `XamInputSetState` (opt-in)
+
+</details>
+
+<details><summary>audio: 8 calls</summary>
+
+`XAudioGetVoiceCategoryVolume` (opt-in) `XAudioGetVoiceCategoryVolumeChangeMask` (opt-in) `XAudioQueryDriverPerformance` (opt-in) `XAudioRegisterRenderDriverClient` (opt-in) `XAudioSubmitRenderDriverFrame` (opt-in) `XAudioUnregisterRenderDriverClient` (opt-in) `XMACreateContext` (opt-in) `XMAReleaseContext` (opt-in)
+
+</details>
+
+<details><summary>video: 23 calls</summary>
+
+`VdCallGraphicsNotificationRoutines` (opt-in) `VdEnableDisableClockGating` (unbound) `VdEnableRingBufferRPtrWriteBack` (opt-in) `VdGetCurrentDisplayGamma` (unbound) `VdGetCurrentDisplayInformation` (unbound) `VdGetSystemCommandBuffer` (opt-in) `VdInitializeEngines` (opt-in) `VdInitializeRingBuffer` (opt-in) `VdInitializeScalerCommandBuffer` (opt-in) `VdIsHSIOTrainingSucceeded` (unbound) `VdPersistDisplay` (unbound) `VdQuerySystemCommandBuffer` (unbound) `VdQueryVideoFlags` (unbound) `VdQueryVideoMode` (unbound) `VdRetrainEDRAM` (unbound) `VdRetrainEDRAMWorker` (unbound) `VdSetDisplayMode` (unbound) `VdSetGraphicsInterruptCallback` (opt-in) `VdSetSystemCommandBuffer` (unbound) `VdSetSystemCommandBufferGpuIdentifierAddress` (opt-in) `VdShutdownEngines` (opt-in) `VdSwap` (opt-in) `XGetVideoMode` (unbound)
 
 </details>
 

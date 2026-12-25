@@ -69,8 +69,8 @@ Frame rate uncapped, the same route every launch (a scripted input replay: intro
 
 | | Where it stands |
 |---|---|
-| **System calls** | 286 of 327 on `any360::sys`, 13 more in Any360 but not bound yet (ReXGlue answers them), 28 stubs (opt-in) |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in) |
+| **System calls** | 0 of 327 on `any360::sys`, 286 more opt-in (behind a flag, ReXGlue answers them by default), 13 more in Any360 but not bound yet (ReXGlue answers them), 28 stubs |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in: ReXGlue's GPU by default) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
 | **Game code** | 0 of 31,763 functions rewritten in C++ (0%) |
 

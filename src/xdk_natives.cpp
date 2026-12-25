@@ -101,8 +101,6 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 // (d3d_layout.h, which the build makes from Any360's titles/tdu/d3d_layout.json: any360_d3d_layout in CMakeLists.txt),
 // set before the title's first D3D call.
 // Names and addresses: Any360's titles/tdu/d3d_names.json.
-// SetTexture, SetStreamSource and SetClipPlane are not bound: their natives read texture_bound, vertex_fetch_last and
-// clip_planes, which this title's layout has not read.
 // The render-state getters and setters slower than the title's own code in the self-test (one-load getters 0.80x,
 // some setters 0.83-0.86x) are not bound; their cases stay registered.
 #include "any360/host/d3d_cases.h"
@@ -150,6 +148,11 @@ TDU_BIND_D3D(82670A80, D3dState<::any360::host::rexglue::xdk::d3d_state::Texture
 TDU_BIND_D3D(82670E48, D3dState<::any360::host::rexglue::xdk::d3d_state::FormatBlock>)  // D3D_GpuFormatBlock
 TDU_BIND_D3D(826786D0, D3dState<::any360::host::rexglue::xdk::d3d_state::ResourceType>)  // D3DResource_GetType
 TDU_BIND_D3D(8268F160, D3dState<::any360::host::rexglue::xdk::d3d_state::FlushCpuRange>)  // D3D_FlushCpuCacheRange
+TDU_BIND_D3D(82668368, D3dState<::any360::host::rexglue::xdk::d3d_state::SetClipPlane>)  // D3DDevice_SetClipPlane
+TDU_BIND_D3D(8266C1F0, D3dState<::any360::host::rexglue::xdk::d3d_state::SetIndices>)  // D3DDevice_SetIndices
+TDU_BIND_D3D(82666F70, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kPrimitiveResetIndex>>)  // D3DDevice_SetRenderState_PrimitiveResetIndex
+TDU_BIND_D3D(82667EA0, D3dState<::any360::host::rexglue::xdk::d3d_state::SetStreamSource>)  // D3DDevice_SetStreamSource
+TDU_BIND_D3D(82673358, D3dState<::any360::host::rexglue::xdk::d3d_state::SetTexture>)  // D3DDevice_SetTexture
 TDU_BIND_D3D(82665858, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendEnable>)  // D3DDevice_SetRenderState_AlphaBlendEnable
 TDU_BIND_D3D(82665978, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorSource>>)  // D3DDevice_SetRenderState_SrcBlend
 TDU_BIND_D3D(826658E8, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorOperation>>)  // D3DDevice_SetRenderState_BlendOp

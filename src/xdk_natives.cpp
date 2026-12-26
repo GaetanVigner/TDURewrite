@@ -117,6 +117,13 @@ ANY360_D3D_CASE(xaudio_fill_4096, "XAudio fill 4096", __imp__sub_826BA040, XAudi
 #include "d3d_layout.h"
 [[maybe_unused]] static const bool kD3dLayoutSet =
     (::any360::host::rexglue::xdk::SetD3dLayout(tdu_d3d::kLayout), true);
+// DrawVerticesUP's native calls the title's BeginVertices (sub_82676778) and copies the vertices with memcpy
+// (sub_82645BF0).
+extern "C" void sub_82676778(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82645BF0(PPCContext& __restrict ctx, uint8_t* base);
+[[maybe_unused]] static const bool kDrawUpFunctionsSet =
+    (::any360::host::rexglue::xdk::d3d_state::g_begin_vertices = &sub_82676778,
+     ::any360::host::rexglue::xdk::d3d_state::g_vertex_copy = &sub_82645BF0, true);
 // tdu_d3d_natives off: each function below runs its own code.
 REXCVAR_DEFINE_BOOL(tdu_d3d_natives, true, "Kernel",
                     "Any360: the D3D runtime's state functions done by Any360's natives (on this title's layout)");
@@ -163,6 +170,7 @@ TDU_BIND_D3D(8266C1F0, D3dState<::any360::host::rexglue::xdk::d3d_state::SetIndi
 TDU_BIND_D3D(82666F70, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<any360::xdk::d3d_fields::kPrimitiveResetIndex>>)  // D3DDevice_SetRenderState_PrimitiveResetIndex
 TDU_BIND_D3D(82667EA0, D3dState<::any360::host::rexglue::xdk::d3d_state::SetStreamSource>)  // D3DDevice_SetStreamSource
 TDU_BIND_D3D(82673358, D3dState<::any360::host::rexglue::xdk::d3d_state::SetTexture>)  // D3DDevice_SetTexture
+TDU_BIND_D3D(82676C48, D3dState<::any360::host::rexglue::xdk::d3d_state::DrawVerticesUp>)  // D3DDevice_DrawVerticesUP
 TDU_BIND_D3D(82665858, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendEnable>)  // D3DDevice_SetRenderState_AlphaBlendEnable
 TDU_BIND_D3D(82665978, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorSource>>)  // D3DDevice_SetRenderState_SrcBlend
 TDU_BIND_D3D(826658E8, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendField<::any360::xdk::D3dBlendField::kColorOperation>>)  // D3DDevice_SetRenderState_BlendOp
@@ -313,6 +321,7 @@ ANY360_D3D_CASE(field_trilinear_threshold, "Field_SetSamplerState_TrilinearThres
 ANY360_D3D_CASE(field_h_gradient, "Field_SetSamplerState_HGradientExpAdjust", __imp__sub_82667A08, State<xs::Field<any360::xdk::d3d_fields::kHGradientExpAdjust>, cs::FieldInputs<any360::xdk::d3d_fields::kHGradientExpAdjust>>);
 ANY360_D3D_CASE(field_v_gradient, "Field_SetSamplerState_VGradientExpAdjust", __imp__sub_82667A60, State<xs::Field<any360::xdk::d3d_fields::kVGradientExpAdjust>, cs::FieldInputs<any360::xdk::d3d_fields::kVGradientExpAdjust>>);
 ANY360_D3D_CASE(field_force_border_w, "Field_D3D_SetSamplerForceBorderWToMax", __imp__sub_82667AB8, State<xs::Field<any360::xdk::d3d_fields::kForceBorderWToMax>, cs::FieldInputs<any360::xdk::d3d_fields::kForceBorderWToMax>>);
+ANY360_D3D_CASE(draw_vertices_up, "DrawVerticesUP", __imp__sub_82676C48, State<xs::DrawVerticesUp, cs::DrawUps>);
 ANY360_D3D_CASE(shader_link, "LinkShaders", __imp__sub_8268E7C0, state::ShaderLinkWith<4, 0, 16, 10>);
 }  // namespace
 

@@ -1,6 +1,6 @@
 # Test Drive Unlimited: rewrite progress
 
-Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1439 (73eafb05). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1496 (1d1b173b). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -8,13 +8,13 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
-| System calls on `any360::sys` | 0 | 327 | 0% | all eight groups, opt-in on `master`: `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls of these groups still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; ReXGlue's runtime still answers the video calls that no Any360 binding has yet; sound and rumble still to check by ear and hand |
-| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | opt-in on `master`: `--any360_gpu=true` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each) |
+| System calls on `any360::sys` | 286 | 327 | 87% | all eight groups on by default on `master` since 1260580 (`SetDefaultSystemGroups("all")`; a verify with no flag on Any360 0.1.1496: every bound address 0 different); earlier, opt-in by `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; checked from boot through the intro videos, the title screen, a save loaded and the house menu to driving on the island (`--any360_sys_trace=true`, 2026-11-27): two calls of these groups still reach the runtime there, `XamEnumerate` and `NtClose` on the null handle `XamUserCreateStatsEnumerator` leaves; ReXGlue's runtime still answers the video calls that no Any360 binding has yet; sound and rumble still to check by ear and hand |
+| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | on by default on `master` since 1260580 (`--any360_gpu=false` for ReXGlue's GPU; `--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
 | Game functions rewritten in C++ | 0 | 31,758 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 108 | 4,983 | 2.2% | replaced as units, not decompiled |
+| Library functions (SDK, middleware) replaced | 113 | 4,983 | 2.3% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 8,361 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 5,505 | 1,999,820 | 0.3% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 6,001 | 1,999,820 | 0.3% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -22,194 +22,194 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 
 | Group | any360 | opt-in | ready | unbound | runtime | stub | missing | Total |
 |---|---|---|---|---|---|---|---|---|
-| stateless | 0 | 33 | 0 | 0 | 0 | 0 | 0 | 33 |
-| files | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 15 |
-| objects | 0 | 27 | 0 | 0 | 0 | 0 | 0 | 27 |
-| threads | 0 | 35 | 0 | 0 | 0 | 0 | 0 | 35 |
-| memory | 0 | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
-| xam | 0 | 136 | 0 | 0 | 0 | 28 | 0 | 164 |
-| input | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
-| audio | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 8 |
-| video | 0 | 10 | 0 | 13 | 0 | 0 | 0 | 23 |
+| stateless | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 33 |
+| files | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
+| objects | 27 | 0 | 0 | 0 | 0 | 0 | 0 | 27 |
+| threads | 35 | 0 | 0 | 0 | 0 | 0 | 0 | 35 |
+| memory | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 18 |
+| xam | 136 | 0 | 0 | 0 | 0 | 28 | 0 | 164 |
+| input | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| audio | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| video | 10 | 0 | 0 | 13 | 0 | 0 | 0 | 23 |
 
 <details><summary>Every call</summary>
 
 | Group | Library | Function | State |
 |---|---|---|---|
-| stateless | xboxkrnl | `DbgBreakPoint` | opt-in |
-| stateless | xboxkrnl | `DbgPrint` | opt-in |
-| stateless | xboxkrnl | `ExGetXConfigSetting` | opt-in |
-| stateless | xboxkrnl | `KeBugCheck` | opt-in |
-| stateless | xboxkrnl | `KeBugCheckEx` | opt-in |
-| stateless | xboxkrnl | `KeEnableFpuExceptions` | opt-in |
-| stateless | xboxkrnl | `RtlCaptureContext` | opt-in |
-| stateless | xboxkrnl | `RtlCompareMemory` | opt-in |
-| stateless | xboxkrnl | `RtlCompareMemoryUlong` | opt-in |
-| stateless | xboxkrnl | `RtlFillMemoryUlong` | opt-in |
-| stateless | xboxkrnl | `RtlImageXexHeaderField` | opt-in |
-| stateless | xboxkrnl | `RtlInitAnsiString` | opt-in |
-| stateless | xboxkrnl | `RtlInitUnicodeString` | opt-in |
-| stateless | xboxkrnl | `RtlMultiByteToUnicodeN` | opt-in |
-| stateless | xboxkrnl | `RtlNtStatusToDosError` | opt-in |
-| stateless | xboxkrnl | `RtlRaiseException` | opt-in |
-| stateless | xboxkrnl | `RtlTimeFieldsToTime` | opt-in |
-| stateless | xboxkrnl | `RtlTimeToTimeFields` | opt-in |
-| stateless | xboxkrnl | `RtlUnicodeToMultiByteN` | opt-in |
-| stateless | xboxkrnl | `RtlUnwind` | opt-in |
-| stateless | xam | `XGetAVPack` | opt-in |
-| stateless | xam | `XGetGameRegion` | opt-in |
-| stateless | xam | `XGetLanguage` | opt-in |
-| stateless | xam | `XamGetExecutionId` | opt-in |
-| stateless | xam | `XamGetSystemVersion` | opt-in |
-| stateless | xam | `XamVoiceClose` | opt-in |
-| stateless | xam | `XamVoiceCreate` | opt-in |
-| stateless | xam | `XamVoiceHeadsetPresent` | opt-in |
-| stateless | xam | `XamVoiceSubmitPacket` | opt-in |
-| stateless | xboxkrnl | `__C_specific_handler` | opt-in |
-| stateless | xboxkrnl | `_vsnprintf` | opt-in |
-| stateless | xboxkrnl | `sprintf` | opt-in |
-| stateless | xboxkrnl | `vsprintf` | opt-in |
-| files | xboxkrnl | `NtCreateFile` | opt-in |
-| files | xboxkrnl | `NtCreateIoCompletion` | opt-in |
-| files | xboxkrnl | `NtDeviceIoControlFile` | opt-in |
-| files | xboxkrnl | `NtFlushBuffersFile` | opt-in |
-| files | xboxkrnl | `NtOpenFile` | opt-in |
-| files | xboxkrnl | `NtQueryDirectoryFile` | opt-in |
-| files | xboxkrnl | `NtQueryInformationFile` | opt-in |
-| files | xboxkrnl | `NtQueryVolumeInformationFile` | opt-in |
-| files | xboxkrnl | `NtReadFile` | opt-in |
-| files | xboxkrnl | `NtReadFileScatter` | opt-in |
-| files | xboxkrnl | `NtRemoveIoCompletion` | opt-in |
-| files | xboxkrnl | `NtSetInformationFile` | opt-in |
-| files | xboxkrnl | `NtSetIoCompletion` | opt-in |
-| files | xboxkrnl | `NtWriteFile` | opt-in |
-| files | xboxkrnl | `NtWriteFileGather` | opt-in |
-| objects | xboxkrnl | `KeInitializeSemaphore` | opt-in |
-| objects | xboxkrnl | `KeReleaseSemaphore` | opt-in |
-| objects | xboxkrnl | `KeResetEvent` | opt-in |
-| objects | xboxkrnl | `KeSetEvent` | opt-in |
-| objects | xboxkrnl | `KeWaitForMultipleObjects` | opt-in |
-| objects | xboxkrnl | `KeWaitForSingleObject` | opt-in |
-| objects | xboxkrnl | `NtCancelTimer` | opt-in |
-| objects | xboxkrnl | `NtClearEvent` | opt-in |
-| objects | xboxkrnl | `NtClose` | opt-in |
-| objects | xboxkrnl | `NtCreateEvent` | opt-in |
-| objects | xboxkrnl | `NtCreateMutant` | opt-in |
-| objects | xboxkrnl | `NtCreateSemaphore` | opt-in |
-| objects | xboxkrnl | `NtCreateTimer` | opt-in |
-| objects | xboxkrnl | `NtDuplicateObject` | opt-in |
-| objects | xboxkrnl | `NtPulseEvent` | opt-in |
-| objects | xboxkrnl | `NtReleaseMutant` | opt-in |
-| objects | xboxkrnl | `NtReleaseSemaphore` | opt-in |
-| objects | xboxkrnl | `NtSetEvent` | opt-in |
-| objects | xboxkrnl | `NtSetTimerEx` | opt-in |
-| objects | xboxkrnl | `NtSignalAndWaitForSingleObjectEx` | opt-in |
-| objects | xboxkrnl | `NtWaitForMultipleObjectsEx` | opt-in |
-| objects | xboxkrnl | `NtWaitForSingleObjectEx` | opt-in |
-| objects | xboxkrnl | `ObDereferenceObject` | opt-in |
-| objects | xboxkrnl | `ObLookupThreadByThreadId` | opt-in |
-| objects | xboxkrnl | `ObOpenObjectByName` | opt-in |
-| objects | xboxkrnl | `ObOpenObjectByPointer` | opt-in |
-| objects | xboxkrnl | `ObReferenceObjectByHandle` | opt-in |
-| threads | xboxkrnl | `ExCreateThread` | opt-in |
-| threads | xboxkrnl | `ExTerminateThread` | opt-in |
-| threads | xboxkrnl | `HalReturnToFirmware` | opt-in |
-| threads | xboxkrnl | `KeAcquireSpinLockAtRaisedIrql` | opt-in |
-| threads | xboxkrnl | `KeDelayExecutionThread` | opt-in |
-| threads | xboxkrnl | `KeEnterCriticalRegion` | opt-in |
-| threads | xboxkrnl | `KeGetCurrentProcessType` | opt-in |
-| threads | xboxkrnl | `KeLeaveCriticalRegion` | opt-in |
-| threads | xboxkrnl | `KeQueryBasePriorityThread` | opt-in |
-| threads | xboxkrnl | `KeQueryPerformanceFrequency` | opt-in |
-| threads | xboxkrnl | `KeQuerySystemTime` | opt-in |
-| threads | xboxkrnl | `KeRaiseIrqlToDpcLevel` | opt-in |
-| threads | xboxkrnl | `KeReleaseSpinLockFromRaisedIrql` | opt-in |
-| threads | xboxkrnl | `KeResumeThread` | opt-in |
-| threads | xboxkrnl | `KeSetAffinityThread` | opt-in |
-| threads | xboxkrnl | `KeSetBasePriorityThread` | opt-in |
-| threads | xboxkrnl | `KeSetDisableBoostThread` | opt-in |
-| threads | xboxkrnl | `KeTlsAlloc` | opt-in |
-| threads | xboxkrnl | `KeTlsFree` | opt-in |
-| threads | xboxkrnl | `KeTlsGetValue` | opt-in |
-| threads | xboxkrnl | `KeTlsSetValue` | opt-in |
-| threads | xboxkrnl | `KeTryToAcquireSpinLockAtRaisedIrql` | opt-in |
-| threads | xboxkrnl | `KfAcquireSpinLock` | opt-in |
-| threads | xboxkrnl | `KfLowerIrql` | opt-in |
-| threads | xboxkrnl | `KfReleaseSpinLock` | opt-in |
-| threads | xboxkrnl | `KiApcNormalRoutineNop` | opt-in |
-| threads | xboxkrnl | `NtQueueApcThread` | opt-in |
-| threads | xboxkrnl | `NtResumeThread` | opt-in |
-| threads | xboxkrnl | `NtSuspendThread` | opt-in |
-| threads | xboxkrnl | `RtlEnterCriticalSection` | opt-in |
-| threads | xboxkrnl | `RtlInitializeCriticalSection` | opt-in |
-| threads | xboxkrnl | `RtlInitializeCriticalSectionAndSpinCount` | opt-in |
-| threads | xboxkrnl | `RtlLeaveCriticalSection` | opt-in |
-| threads | xboxkrnl | `RtlTryEnterCriticalSection` | opt-in |
-| threads | xboxkrnl | `XexUnloadImageAndExitThread` | opt-in |
-| memory | xboxkrnl | `ExAllocatePoolWithTag` | opt-in |
-| memory | xboxkrnl | `ExFreePool` | opt-in |
-| memory | xboxkrnl | `KeLockL2` | opt-in |
-| memory | xboxkrnl | `KeUnlockL2` | opt-in |
-| memory | xboxkrnl | `MmAllocatePhysicalMemory` | opt-in |
-| memory | xboxkrnl | `MmAllocatePhysicalMemoryEx` | opt-in |
-| memory | xboxkrnl | `MmFreePhysicalMemory` | opt-in |
-| memory | xboxkrnl | `MmGetPhysicalAddress` | opt-in |
-| memory | xboxkrnl | `MmQueryAddressProtect` | opt-in |
-| memory | xboxkrnl | `MmQueryAllocationSize` | opt-in |
-| memory | xboxkrnl | `MmSetAddressProtect` | opt-in |
-| memory | xboxkrnl | `NtAllocateVirtualMemory` | opt-in |
-| memory | xboxkrnl | `NtFreeVirtualMemory` | opt-in |
-| memory | xboxkrnl | `NtQueryVirtualMemory` | opt-in |
-| memory | xboxkrnl | `RtlFreeAnsiString` | opt-in |
-| memory | xboxkrnl | `RtlUnicodeStringToAnsiString` | opt-in |
-| memory | xam | `XamAlloc` | opt-in |
-| memory | xam | `XamFree` | opt-in |
-| xam | xboxkrnl | `ExRegisterTitleTerminateNotification` | opt-in |
-| xam | xam | `NetDll_WSACancelOverlappedIO` | opt-in |
-| xam | xam | `NetDll_WSACleanup` | opt-in |
-| xam | xam | `NetDll_WSACloseEvent` | opt-in |
-| xam | xam | `NetDll_WSACreateEvent` | opt-in |
-| xam | xam | `NetDll_WSAEventSelect` | opt-in |
-| xam | xam | `NetDll_WSAGetLastError` | opt-in |
-| xam | xam | `NetDll_WSAGetOverlappedResult` | opt-in |
-| xam | xam | `NetDll_WSARecv` | opt-in |
-| xam | xam | `NetDll_WSARecvFrom` | opt-in |
-| xam | xam | `NetDll_WSAResetEvent` | opt-in |
-| xam | xam | `NetDll_WSASend` | opt-in |
-| xam | xam | `NetDll_WSASendTo` | opt-in |
-| xam | xam | `NetDll_WSASetEvent` | opt-in |
-| xam | xam | `NetDll_WSASetLastError` | opt-in |
-| xam | xam | `NetDll_WSAStartup` | opt-in |
-| xam | xam | `NetDll_WSAWaitForMultipleEvents` | opt-in |
-| xam | xam | `NetDll_XNetCleanup` | opt-in |
-| xam | xam | `NetDll_XNetConnect` | opt-in |
-| xam | xam | `NetDll_XNetCreateKey` | opt-in |
-| xam | xam | `NetDll_XNetDnsLookup` | opt-in |
-| xam | xam | `NetDll_XNetDnsRelease` | opt-in |
-| xam | xam | `NetDll_XNetGetBroadcastVersionStatus` | opt-in |
+| stateless | xboxkrnl | `DbgBreakPoint` | any360 |
+| stateless | xboxkrnl | `DbgPrint` | any360 |
+| stateless | xboxkrnl | `ExGetXConfigSetting` | any360 |
+| stateless | xboxkrnl | `KeBugCheck` | any360 |
+| stateless | xboxkrnl | `KeBugCheckEx` | any360 |
+| stateless | xboxkrnl | `KeEnableFpuExceptions` | any360 |
+| stateless | xboxkrnl | `RtlCaptureContext` | any360 |
+| stateless | xboxkrnl | `RtlCompareMemory` | any360 |
+| stateless | xboxkrnl | `RtlCompareMemoryUlong` | any360 |
+| stateless | xboxkrnl | `RtlFillMemoryUlong` | any360 |
+| stateless | xboxkrnl | `RtlImageXexHeaderField` | any360 |
+| stateless | xboxkrnl | `RtlInitAnsiString` | any360 |
+| stateless | xboxkrnl | `RtlInitUnicodeString` | any360 |
+| stateless | xboxkrnl | `RtlMultiByteToUnicodeN` | any360 |
+| stateless | xboxkrnl | `RtlNtStatusToDosError` | any360 |
+| stateless | xboxkrnl | `RtlRaiseException` | any360 |
+| stateless | xboxkrnl | `RtlTimeFieldsToTime` | any360 |
+| stateless | xboxkrnl | `RtlTimeToTimeFields` | any360 |
+| stateless | xboxkrnl | `RtlUnicodeToMultiByteN` | any360 |
+| stateless | xboxkrnl | `RtlUnwind` | any360 |
+| stateless | xam | `XGetAVPack` | any360 |
+| stateless | xam | `XGetGameRegion` | any360 |
+| stateless | xam | `XGetLanguage` | any360 |
+| stateless | xam | `XamGetExecutionId` | any360 |
+| stateless | xam | `XamGetSystemVersion` | any360 |
+| stateless | xam | `XamVoiceClose` | any360 |
+| stateless | xam | `XamVoiceCreate` | any360 |
+| stateless | xam | `XamVoiceHeadsetPresent` | any360 |
+| stateless | xam | `XamVoiceSubmitPacket` | any360 |
+| stateless | xboxkrnl | `__C_specific_handler` | any360 |
+| stateless | xboxkrnl | `_vsnprintf` | any360 |
+| stateless | xboxkrnl | `sprintf` | any360 |
+| stateless | xboxkrnl | `vsprintf` | any360 |
+| files | xboxkrnl | `NtCreateFile` | any360 |
+| files | xboxkrnl | `NtCreateIoCompletion` | any360 |
+| files | xboxkrnl | `NtDeviceIoControlFile` | any360 |
+| files | xboxkrnl | `NtFlushBuffersFile` | any360 |
+| files | xboxkrnl | `NtOpenFile` | any360 |
+| files | xboxkrnl | `NtQueryDirectoryFile` | any360 |
+| files | xboxkrnl | `NtQueryInformationFile` | any360 |
+| files | xboxkrnl | `NtQueryVolumeInformationFile` | any360 |
+| files | xboxkrnl | `NtReadFile` | any360 |
+| files | xboxkrnl | `NtReadFileScatter` | any360 |
+| files | xboxkrnl | `NtRemoveIoCompletion` | any360 |
+| files | xboxkrnl | `NtSetInformationFile` | any360 |
+| files | xboxkrnl | `NtSetIoCompletion` | any360 |
+| files | xboxkrnl | `NtWriteFile` | any360 |
+| files | xboxkrnl | `NtWriteFileGather` | any360 |
+| objects | xboxkrnl | `KeInitializeSemaphore` | any360 |
+| objects | xboxkrnl | `KeReleaseSemaphore` | any360 |
+| objects | xboxkrnl | `KeResetEvent` | any360 |
+| objects | xboxkrnl | `KeSetEvent` | any360 |
+| objects | xboxkrnl | `KeWaitForMultipleObjects` | any360 |
+| objects | xboxkrnl | `KeWaitForSingleObject` | any360 |
+| objects | xboxkrnl | `NtCancelTimer` | any360 |
+| objects | xboxkrnl | `NtClearEvent` | any360 |
+| objects | xboxkrnl | `NtClose` | any360 |
+| objects | xboxkrnl | `NtCreateEvent` | any360 |
+| objects | xboxkrnl | `NtCreateMutant` | any360 |
+| objects | xboxkrnl | `NtCreateSemaphore` | any360 |
+| objects | xboxkrnl | `NtCreateTimer` | any360 |
+| objects | xboxkrnl | `NtDuplicateObject` | any360 |
+| objects | xboxkrnl | `NtPulseEvent` | any360 |
+| objects | xboxkrnl | `NtReleaseMutant` | any360 |
+| objects | xboxkrnl | `NtReleaseSemaphore` | any360 |
+| objects | xboxkrnl | `NtSetEvent` | any360 |
+| objects | xboxkrnl | `NtSetTimerEx` | any360 |
+| objects | xboxkrnl | `NtSignalAndWaitForSingleObjectEx` | any360 |
+| objects | xboxkrnl | `NtWaitForMultipleObjectsEx` | any360 |
+| objects | xboxkrnl | `NtWaitForSingleObjectEx` | any360 |
+| objects | xboxkrnl | `ObDereferenceObject` | any360 |
+| objects | xboxkrnl | `ObLookupThreadByThreadId` | any360 |
+| objects | xboxkrnl | `ObOpenObjectByName` | any360 |
+| objects | xboxkrnl | `ObOpenObjectByPointer` | any360 |
+| objects | xboxkrnl | `ObReferenceObjectByHandle` | any360 |
+| threads | xboxkrnl | `ExCreateThread` | any360 |
+| threads | xboxkrnl | `ExTerminateThread` | any360 |
+| threads | xboxkrnl | `HalReturnToFirmware` | any360 |
+| threads | xboxkrnl | `KeAcquireSpinLockAtRaisedIrql` | any360 |
+| threads | xboxkrnl | `KeDelayExecutionThread` | any360 |
+| threads | xboxkrnl | `KeEnterCriticalRegion` | any360 |
+| threads | xboxkrnl | `KeGetCurrentProcessType` | any360 |
+| threads | xboxkrnl | `KeLeaveCriticalRegion` | any360 |
+| threads | xboxkrnl | `KeQueryBasePriorityThread` | any360 |
+| threads | xboxkrnl | `KeQueryPerformanceFrequency` | any360 |
+| threads | xboxkrnl | `KeQuerySystemTime` | any360 |
+| threads | xboxkrnl | `KeRaiseIrqlToDpcLevel` | any360 |
+| threads | xboxkrnl | `KeReleaseSpinLockFromRaisedIrql` | any360 |
+| threads | xboxkrnl | `KeResumeThread` | any360 |
+| threads | xboxkrnl | `KeSetAffinityThread` | any360 |
+| threads | xboxkrnl | `KeSetBasePriorityThread` | any360 |
+| threads | xboxkrnl | `KeSetDisableBoostThread` | any360 |
+| threads | xboxkrnl | `KeTlsAlloc` | any360 |
+| threads | xboxkrnl | `KeTlsFree` | any360 |
+| threads | xboxkrnl | `KeTlsGetValue` | any360 |
+| threads | xboxkrnl | `KeTlsSetValue` | any360 |
+| threads | xboxkrnl | `KeTryToAcquireSpinLockAtRaisedIrql` | any360 |
+| threads | xboxkrnl | `KfAcquireSpinLock` | any360 |
+| threads | xboxkrnl | `KfLowerIrql` | any360 |
+| threads | xboxkrnl | `KfReleaseSpinLock` | any360 |
+| threads | xboxkrnl | `KiApcNormalRoutineNop` | any360 |
+| threads | xboxkrnl | `NtQueueApcThread` | any360 |
+| threads | xboxkrnl | `NtResumeThread` | any360 |
+| threads | xboxkrnl | `NtSuspendThread` | any360 |
+| threads | xboxkrnl | `RtlEnterCriticalSection` | any360 |
+| threads | xboxkrnl | `RtlInitializeCriticalSection` | any360 |
+| threads | xboxkrnl | `RtlInitializeCriticalSectionAndSpinCount` | any360 |
+| threads | xboxkrnl | `RtlLeaveCriticalSection` | any360 |
+| threads | xboxkrnl | `RtlTryEnterCriticalSection` | any360 |
+| threads | xboxkrnl | `XexUnloadImageAndExitThread` | any360 |
+| memory | xboxkrnl | `ExAllocatePoolWithTag` | any360 |
+| memory | xboxkrnl | `ExFreePool` | any360 |
+| memory | xboxkrnl | `KeLockL2` | any360 |
+| memory | xboxkrnl | `KeUnlockL2` | any360 |
+| memory | xboxkrnl | `MmAllocatePhysicalMemory` | any360 |
+| memory | xboxkrnl | `MmAllocatePhysicalMemoryEx` | any360 |
+| memory | xboxkrnl | `MmFreePhysicalMemory` | any360 |
+| memory | xboxkrnl | `MmGetPhysicalAddress` | any360 |
+| memory | xboxkrnl | `MmQueryAddressProtect` | any360 |
+| memory | xboxkrnl | `MmQueryAllocationSize` | any360 |
+| memory | xboxkrnl | `MmSetAddressProtect` | any360 |
+| memory | xboxkrnl | `NtAllocateVirtualMemory` | any360 |
+| memory | xboxkrnl | `NtFreeVirtualMemory` | any360 |
+| memory | xboxkrnl | `NtQueryVirtualMemory` | any360 |
+| memory | xboxkrnl | `RtlFreeAnsiString` | any360 |
+| memory | xboxkrnl | `RtlUnicodeStringToAnsiString` | any360 |
+| memory | xam | `XamAlloc` | any360 |
+| memory | xam | `XamFree` | any360 |
+| xam | xboxkrnl | `ExRegisterTitleTerminateNotification` | any360 |
+| xam | xam | `NetDll_WSACancelOverlappedIO` | any360 |
+| xam | xam | `NetDll_WSACleanup` | any360 |
+| xam | xam | `NetDll_WSACloseEvent` | any360 |
+| xam | xam | `NetDll_WSACreateEvent` | any360 |
+| xam | xam | `NetDll_WSAEventSelect` | any360 |
+| xam | xam | `NetDll_WSAGetLastError` | any360 |
+| xam | xam | `NetDll_WSAGetOverlappedResult` | any360 |
+| xam | xam | `NetDll_WSARecv` | any360 |
+| xam | xam | `NetDll_WSARecvFrom` | any360 |
+| xam | xam | `NetDll_WSAResetEvent` | any360 |
+| xam | xam | `NetDll_WSASend` | any360 |
+| xam | xam | `NetDll_WSASendTo` | any360 |
+| xam | xam | `NetDll_WSASetEvent` | any360 |
+| xam | xam | `NetDll_WSASetLastError` | any360 |
+| xam | xam | `NetDll_WSAStartup` | any360 |
+| xam | xam | `NetDll_WSAWaitForMultipleEvents` | any360 |
+| xam | xam | `NetDll_XNetCleanup` | any360 |
+| xam | xam | `NetDll_XNetConnect` | any360 |
+| xam | xam | `NetDll_XNetCreateKey` | any360 |
+| xam | xam | `NetDll_XNetDnsLookup` | any360 |
+| xam | xam | `NetDll_XNetDnsRelease` | any360 |
+| xam | xam | `NetDll_XNetGetBroadcastVersionStatus` | any360 |
 | xam | xam | `NetDll_XNetGetConnectStatus` | stub |
-| xam | xam | `NetDll_XNetGetDebugXnAddr` | opt-in |
-| xam | xam | `NetDll_XNetGetEthernetLinkStatus` | opt-in |
-| xam | xam | `NetDll_XNetGetOpt` | opt-in |
-| xam | xam | `NetDll_XNetGetTitleXnAddr` | opt-in |
-| xam | xam | `NetDll_XNetInAddrToServer` | opt-in |
-| xam | xam | `NetDll_XNetInAddrToString` | opt-in |
-| xam | xam | `NetDll_XNetInAddrToXnAddr` | opt-in |
-| xam | xam | `NetDll_XNetQosGetListenStats` | opt-in |
-| xam | xam | `NetDll_XNetQosListen` | opt-in |
-| xam | xam | `NetDll_XNetQosLookup` | opt-in |
-| xam | xam | `NetDll_XNetQosRelease` | opt-in |
-| xam | xam | `NetDll_XNetQosServiceLookup` | opt-in |
-| xam | xam | `NetDll_XNetRandom` | opt-in |
+| xam | xam | `NetDll_XNetGetDebugXnAddr` | any360 |
+| xam | xam | `NetDll_XNetGetEthernetLinkStatus` | any360 |
+| xam | xam | `NetDll_XNetGetOpt` | any360 |
+| xam | xam | `NetDll_XNetGetTitleXnAddr` | any360 |
+| xam | xam | `NetDll_XNetInAddrToServer` | any360 |
+| xam | xam | `NetDll_XNetInAddrToString` | any360 |
+| xam | xam | `NetDll_XNetInAddrToXnAddr` | any360 |
+| xam | xam | `NetDll_XNetQosGetListenStats` | any360 |
+| xam | xam | `NetDll_XNetQosListen` | any360 |
+| xam | xam | `NetDll_XNetQosLookup` | any360 |
+| xam | xam | `NetDll_XNetQosRelease` | any360 |
+| xam | xam | `NetDll_XNetQosServiceLookup` | any360 |
+| xam | xam | `NetDll_XNetRandom` | any360 |
 | xam | xam | `NetDll_XNetRegisterKey` | stub |
-| xam | xam | `NetDll_XNetServerToInAddr` | opt-in |
+| xam | xam | `NetDll_XNetServerToInAddr` | any360 |
 | xam | xam | `NetDll_XNetSetOpt` | stub |
-| xam | xam | `NetDll_XNetStartup` | opt-in |
-| xam | xam | `NetDll_XNetTsAddrToInAddr` | opt-in |
-| xam | xam | `NetDll_XNetUnregisterInAddr` | opt-in |
+| xam | xam | `NetDll_XNetStartup` | any360 |
+| xam | xam | `NetDll_XNetTsAddrToInAddr` | any360 |
+| xam | xam | `NetDll_XNetUnregisterInAddr` | any360 |
 | xam | xam | `NetDll_XNetUnregisterKey` | stub |
-| xam | xam | `NetDll_XNetXnAddrToInAddr` | opt-in |
-| xam | xam | `NetDll_XNetXnAddrToMachineId` | opt-in |
+| xam | xam | `NetDll_XNetXnAddrToInAddr` | any360 |
+| xam | xam | `NetDll_XNetXnAddrToMachineId` | any360 |
 | xam | xam | `NetDll_XnpCapture` | stub |
 | xam | xam | `NetDll_XnpConfig` | stub |
 | xam | xam | `NetDll_XnpConfigUPnP` | stub |
@@ -224,7 +224,7 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 | xam | xam | `NetDll_XnpLogonClearQEvent` | stub |
 | xam | xam | `NetDll_XnpLogonGetQFlags` | stub |
 | xam | xam | `NetDll_XnpLogonGetQVals` | stub |
-| xam | xam | `NetDll_XnpLogonGetStatus` | opt-in |
+| xam | xam | `NetDll_XnpLogonGetStatus` | any360 |
 | xam | xam | `NetDll_XnpLogonSetPState` | stub |
 | xam | xam | `NetDll_XnpLogonSetQEvent` | stub |
 | xam | xam | `NetDll_XnpLogonSetQFlags` | stub |
@@ -235,120 +235,120 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 | xam | xam | `NetDll_XnpSaveMachineAccount` | stub |
 | xam | xam | `NetDll_XnpSetVlanXboxName` | stub |
 | xam | xam | `NetDll_XnpUnregisterKeyForCallerType` | stub |
-| xam | xam | `NetDll___WSAFDIsSet` | opt-in |
-| xam | xam | `NetDll_accept` | opt-in |
-| xam | xam | `NetDll_bind` | opt-in |
-| xam | xam | `NetDll_closesocket` | opt-in |
-| xam | xam | `NetDll_connect` | opt-in |
-| xam | xam | `NetDll_getpeername` | opt-in |
-| xam | xam | `NetDll_getsockname` | opt-in |
-| xam | xam | `NetDll_getsockopt` | opt-in |
-| xam | xam | `NetDll_inet_addr` | opt-in |
-| xam | xam | `NetDll_ioctlsocket` | opt-in |
-| xam | xam | `NetDll_listen` | opt-in |
-| xam | xam | `NetDll_recv` | opt-in |
-| xam | xam | `NetDll_recvfrom` | opt-in |
-| xam | xam | `NetDll_select` | opt-in |
-| xam | xam | `NetDll_send` | opt-in |
-| xam | xam | `NetDll_sendto` | opt-in |
-| xam | xam | `NetDll_setsockopt` | opt-in |
-| xam | xam | `NetDll_shutdown` | opt-in |
-| xam | xam | `NetDll_socket` | opt-in |
-| xam | xam | `Refresh` | opt-in |
-| xam | xam | `XMsgCancelIORequest` | opt-in |
-| xam | xam | `XMsgInProcessCall` | opt-in |
-| xam | xam | `XMsgStartIORequest` | opt-in |
-| xam | xam | `XMsgStartIORequestEx` | opt-in |
-| xam | xam | `XMsgSystemProcessCall` | opt-in |
-| xam | xam | `XNetLogonGetMachineID` | opt-in |
-| xam | xam | `XNetLogonGetTitleID` | opt-in |
-| xam | xam | `XNotifyGetNext` | opt-in |
-| xam | xam | `XNotifyPositionUI` | opt-in |
-| xam | xam | `XamContentClose` | opt-in |
-| xam | xam | `XamContentCreate` | opt-in |
-| xam | xam | `XamContentCreateDeviceEnumerator` | opt-in |
-| xam | xam | `XamContentCreateEnumerator` | opt-in |
-| xam | xam | `XamContentCreateEx` | opt-in |
-| xam | xam | `XamContentDelete` | opt-in |
-| xam | xam | `XamContentFlush` | opt-in |
-| xam | xam | `XamContentGetCreator` | opt-in |
-| xam | xam | `XamContentGetDeviceData` | opt-in |
-| xam | xam | `XamContentGetDeviceName` | opt-in |
-| xam | xam | `XamContentGetDeviceState` | opt-in |
-| xam | xam | `XamContentGetLicenseMask` | opt-in |
-| xam | xam | `XamContentGetThumbnail` | opt-in |
-| xam | xam | `XamContentInstall` | opt-in |
-| xam | xam | `XamContentLaunchImage` | opt-in |
-| xam | xam | `XamContentResolve` | opt-in |
-| xam | xam | `XamContentSetThumbnail` | opt-in |
-| xam | xam | `XamCreateEnumeratorHandle` | opt-in |
-| xam | xam | `XamEnumerate` | opt-in |
-| xam | xam | `XamGetPrivateEnumStructureFromHandle` | opt-in |
-| xam | xam | `XamLoaderLaunchTitle` | opt-in |
-| xam | xam | `XamLoaderTerminateTitle` | opt-in |
-| xam | xam | `XamNotifyCreateListener` | opt-in |
-| xam | xam | `XamParseGamerTileKey` | opt-in |
-| xam | xam | `XamReadTileToTexture` | opt-in |
-| xam | xam | `XamSessionCreateHandle` | opt-in |
-| xam | xam | `XamSessionRefObjByHandle` | opt-in |
-| xam | xam | `XamShowAchievementsUI` | opt-in |
-| xam | xam | `XamShowDeviceSelectorUI` | opt-in |
-| xam | xam | `XamShowDirtyDiscErrorUI` | opt-in |
-| xam | xam | `XamShowFriendRequestUI` | opt-in |
-| xam | xam | `XamShowFriendsUI` | opt-in |
-| xam | xam | `XamShowGameInviteUI` | opt-in |
-| xam | xam | `XamShowGamerCardUIForXUID` | opt-in |
-| xam | xam | `XamShowKeyboardUI` | opt-in |
-| xam | xam | `XamShowMarketplaceUI` | opt-in |
-| xam | xam | `XamShowMessageBoxUI` | opt-in |
-| xam | xam | `XamShowMessageBoxUIEx` | opt-in |
-| xam | xam | `XamShowMessageComposeUI` | opt-in |
-| xam | xam | `XamShowMessagesUI` | opt-in |
-| xam | xam | `XamShowPlayerReviewUI` | opt-in |
-| xam | xam | `XamShowPlayersUI` | opt-in |
-| xam | xam | `XamShowQuickChatUI` | opt-in |
-| xam | xam | `XamShowSigninUI` | opt-in |
-| xam | xam | `XamShowSigninUIp` | opt-in |
-| xam | xam | `XamShowVoiceMailUI` | opt-in |
-| xam | xam | `XamUserAreUsersFriends` | opt-in |
-| xam | xam | `XamUserCheckPrivilege` | opt-in |
-| xam | xam | `XamUserCreateAchievementEnumerator` | opt-in |
-| xam | xam | `XamUserCreateStatsEnumerator` | opt-in |
-| xam | xam | `XamUserGetMembershipTierFromXUID` | opt-in |
-| xam | xam | `XamUserGetName` | opt-in |
-| xam | xam | `XamUserGetOnlineCountryFromXUID` | opt-in |
-| xam | xam | `XamUserGetSigninState` | opt-in |
-| xam | xam | `XamUserGetXUID` | opt-in |
-| xam | xam | `XamUserReadProfileSettings` | opt-in |
-| xam | xam | `XamUserWriteProfileSettings` | opt-in |
-| xam | xam | `XamWriteGamerTile` | opt-in |
-| xam | xboxkrnl | `XexCheckExecutablePrivilege` | opt-in |
-| xam | xboxkrnl | `XexGetModuleHandle` | opt-in |
-| xam | xboxkrnl | `XexGetModuleSection` | opt-in |
-| xam | xboxkrnl | `XexGetProcedureAddress` | opt-in |
-| xam | xboxkrnl | `XexLoadImage` | opt-in |
-| xam | xboxkrnl | `XexUnloadImage` | opt-in |
-| input | xam | `XamInputGetCapabilities` | opt-in |
-| input | xam | `XamInputGetKeystrokeEx` | opt-in |
-| input | xam | `XamInputGetState` | opt-in |
-| input | xam | `XamInputSetState` | opt-in |
-| audio | xboxkrnl | `XAudioGetVoiceCategoryVolume` | opt-in |
-| audio | xboxkrnl | `XAudioGetVoiceCategoryVolumeChangeMask` | opt-in |
-| audio | xboxkrnl | `XAudioQueryDriverPerformance` | opt-in |
-| audio | xboxkrnl | `XAudioRegisterRenderDriverClient` | opt-in |
-| audio | xboxkrnl | `XAudioSubmitRenderDriverFrame` | opt-in |
-| audio | xboxkrnl | `XAudioUnregisterRenderDriverClient` | opt-in |
-| audio | xboxkrnl | `XMACreateContext` | opt-in |
-| audio | xboxkrnl | `XMAReleaseContext` | opt-in |
-| video | xboxkrnl | `VdCallGraphicsNotificationRoutines` | opt-in |
+| xam | xam | `NetDll___WSAFDIsSet` | any360 |
+| xam | xam | `NetDll_accept` | any360 |
+| xam | xam | `NetDll_bind` | any360 |
+| xam | xam | `NetDll_closesocket` | any360 |
+| xam | xam | `NetDll_connect` | any360 |
+| xam | xam | `NetDll_getpeername` | any360 |
+| xam | xam | `NetDll_getsockname` | any360 |
+| xam | xam | `NetDll_getsockopt` | any360 |
+| xam | xam | `NetDll_inet_addr` | any360 |
+| xam | xam | `NetDll_ioctlsocket` | any360 |
+| xam | xam | `NetDll_listen` | any360 |
+| xam | xam | `NetDll_recv` | any360 |
+| xam | xam | `NetDll_recvfrom` | any360 |
+| xam | xam | `NetDll_select` | any360 |
+| xam | xam | `NetDll_send` | any360 |
+| xam | xam | `NetDll_sendto` | any360 |
+| xam | xam | `NetDll_setsockopt` | any360 |
+| xam | xam | `NetDll_shutdown` | any360 |
+| xam | xam | `NetDll_socket` | any360 |
+| xam | xam | `Refresh` | any360 |
+| xam | xam | `XMsgCancelIORequest` | any360 |
+| xam | xam | `XMsgInProcessCall` | any360 |
+| xam | xam | `XMsgStartIORequest` | any360 |
+| xam | xam | `XMsgStartIORequestEx` | any360 |
+| xam | xam | `XMsgSystemProcessCall` | any360 |
+| xam | xam | `XNetLogonGetMachineID` | any360 |
+| xam | xam | `XNetLogonGetTitleID` | any360 |
+| xam | xam | `XNotifyGetNext` | any360 |
+| xam | xam | `XNotifyPositionUI` | any360 |
+| xam | xam | `XamContentClose` | any360 |
+| xam | xam | `XamContentCreate` | any360 |
+| xam | xam | `XamContentCreateDeviceEnumerator` | any360 |
+| xam | xam | `XamContentCreateEnumerator` | any360 |
+| xam | xam | `XamContentCreateEx` | any360 |
+| xam | xam | `XamContentDelete` | any360 |
+| xam | xam | `XamContentFlush` | any360 |
+| xam | xam | `XamContentGetCreator` | any360 |
+| xam | xam | `XamContentGetDeviceData` | any360 |
+| xam | xam | `XamContentGetDeviceName` | any360 |
+| xam | xam | `XamContentGetDeviceState` | any360 |
+| xam | xam | `XamContentGetLicenseMask` | any360 |
+| xam | xam | `XamContentGetThumbnail` | any360 |
+| xam | xam | `XamContentInstall` | any360 |
+| xam | xam | `XamContentLaunchImage` | any360 |
+| xam | xam | `XamContentResolve` | any360 |
+| xam | xam | `XamContentSetThumbnail` | any360 |
+| xam | xam | `XamCreateEnumeratorHandle` | any360 |
+| xam | xam | `XamEnumerate` | any360 |
+| xam | xam | `XamGetPrivateEnumStructureFromHandle` | any360 |
+| xam | xam | `XamLoaderLaunchTitle` | any360 |
+| xam | xam | `XamLoaderTerminateTitle` | any360 |
+| xam | xam | `XamNotifyCreateListener` | any360 |
+| xam | xam | `XamParseGamerTileKey` | any360 |
+| xam | xam | `XamReadTileToTexture` | any360 |
+| xam | xam | `XamSessionCreateHandle` | any360 |
+| xam | xam | `XamSessionRefObjByHandle` | any360 |
+| xam | xam | `XamShowAchievementsUI` | any360 |
+| xam | xam | `XamShowDeviceSelectorUI` | any360 |
+| xam | xam | `XamShowDirtyDiscErrorUI` | any360 |
+| xam | xam | `XamShowFriendRequestUI` | any360 |
+| xam | xam | `XamShowFriendsUI` | any360 |
+| xam | xam | `XamShowGameInviteUI` | any360 |
+| xam | xam | `XamShowGamerCardUIForXUID` | any360 |
+| xam | xam | `XamShowKeyboardUI` | any360 |
+| xam | xam | `XamShowMarketplaceUI` | any360 |
+| xam | xam | `XamShowMessageBoxUI` | any360 |
+| xam | xam | `XamShowMessageBoxUIEx` | any360 |
+| xam | xam | `XamShowMessageComposeUI` | any360 |
+| xam | xam | `XamShowMessagesUI` | any360 |
+| xam | xam | `XamShowPlayerReviewUI` | any360 |
+| xam | xam | `XamShowPlayersUI` | any360 |
+| xam | xam | `XamShowQuickChatUI` | any360 |
+| xam | xam | `XamShowSigninUI` | any360 |
+| xam | xam | `XamShowSigninUIp` | any360 |
+| xam | xam | `XamShowVoiceMailUI` | any360 |
+| xam | xam | `XamUserAreUsersFriends` | any360 |
+| xam | xam | `XamUserCheckPrivilege` | any360 |
+| xam | xam | `XamUserCreateAchievementEnumerator` | any360 |
+| xam | xam | `XamUserCreateStatsEnumerator` | any360 |
+| xam | xam | `XamUserGetMembershipTierFromXUID` | any360 |
+| xam | xam | `XamUserGetName` | any360 |
+| xam | xam | `XamUserGetOnlineCountryFromXUID` | any360 |
+| xam | xam | `XamUserGetSigninState` | any360 |
+| xam | xam | `XamUserGetXUID` | any360 |
+| xam | xam | `XamUserReadProfileSettings` | any360 |
+| xam | xam | `XamUserWriteProfileSettings` | any360 |
+| xam | xam | `XamWriteGamerTile` | any360 |
+| xam | xboxkrnl | `XexCheckExecutablePrivilege` | any360 |
+| xam | xboxkrnl | `XexGetModuleHandle` | any360 |
+| xam | xboxkrnl | `XexGetModuleSection` | any360 |
+| xam | xboxkrnl | `XexGetProcedureAddress` | any360 |
+| xam | xboxkrnl | `XexLoadImage` | any360 |
+| xam | xboxkrnl | `XexUnloadImage` | any360 |
+| input | xam | `XamInputGetCapabilities` | any360 |
+| input | xam | `XamInputGetKeystrokeEx` | any360 |
+| input | xam | `XamInputGetState` | any360 |
+| input | xam | `XamInputSetState` | any360 |
+| audio | xboxkrnl | `XAudioGetVoiceCategoryVolume` | any360 |
+| audio | xboxkrnl | `XAudioGetVoiceCategoryVolumeChangeMask` | any360 |
+| audio | xboxkrnl | `XAudioQueryDriverPerformance` | any360 |
+| audio | xboxkrnl | `XAudioRegisterRenderDriverClient` | any360 |
+| audio | xboxkrnl | `XAudioSubmitRenderDriverFrame` | any360 |
+| audio | xboxkrnl | `XAudioUnregisterRenderDriverClient` | any360 |
+| audio | xboxkrnl | `XMACreateContext` | any360 |
+| audio | xboxkrnl | `XMAReleaseContext` | any360 |
+| video | xboxkrnl | `VdCallGraphicsNotificationRoutines` | any360 |
 | video | xboxkrnl | `VdEnableDisableClockGating` | unbound |
-| video | xboxkrnl | `VdEnableRingBufferRPtrWriteBack` | opt-in |
+| video | xboxkrnl | `VdEnableRingBufferRPtrWriteBack` | any360 |
 | video | xboxkrnl | `VdGetCurrentDisplayGamma` | unbound |
 | video | xboxkrnl | `VdGetCurrentDisplayInformation` | unbound |
-| video | xboxkrnl | `VdGetSystemCommandBuffer` | opt-in |
-| video | xboxkrnl | `VdInitializeEngines` | opt-in |
-| video | xboxkrnl | `VdInitializeRingBuffer` | opt-in |
-| video | xboxkrnl | `VdInitializeScalerCommandBuffer` | opt-in |
+| video | xboxkrnl | `VdGetSystemCommandBuffer` | any360 |
+| video | xboxkrnl | `VdInitializeEngines` | any360 |
+| video | xboxkrnl | `VdInitializeRingBuffer` | any360 |
+| video | xboxkrnl | `VdInitializeScalerCommandBuffer` | any360 |
 | video | xboxkrnl | `VdIsHSIOTrainingSucceeded` | unbound |
 | video | xboxkrnl | `VdPersistDisplay` | unbound |
 | video | xboxkrnl | `VdQuerySystemCommandBuffer` | unbound |
@@ -357,18 +357,18 @@ The 327 kernel and XAM functions the title imports, by the group a title switche
 | video | xboxkrnl | `VdRetrainEDRAM` | unbound |
 | video | xboxkrnl | `VdRetrainEDRAMWorker` | unbound |
 | video | xboxkrnl | `VdSetDisplayMode` | unbound |
-| video | xboxkrnl | `VdSetGraphicsInterruptCallback` | opt-in |
+| video | xboxkrnl | `VdSetGraphicsInterruptCallback` | any360 |
 | video | xboxkrnl | `VdSetSystemCommandBuffer` | unbound |
-| video | xboxkrnl | `VdSetSystemCommandBufferGpuIdentifierAddress` | opt-in |
-| video | xboxkrnl | `VdShutdownEngines` | opt-in |
-| video | xboxkrnl | `VdSwap` | opt-in |
+| video | xboxkrnl | `VdSetSystemCommandBufferGpuIdentifierAddress` | any360 |
+| video | xboxkrnl | `VdShutdownEngines` | any360 |
+| video | xboxkrnl | `VdSwap` | any360 |
 | video | xam | `XGetVideoMode` | unbound |
 
 </details>
 
 ## Graphics
 
-What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a title uses a part of it). In this title: opt-in on `master`: `--any360_gpu=true` (`--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each).
+What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a title uses a part of it). In this title: on by default on `master` since 1260580 (`--any360_gpu=false` for ReXGlue's GPU; `--any360_gpu_scale=2 --any360_gpu_msaa=4`; `--any360_gpu_vblank_hz=1000` lifts the 30 FPS lock); uncapped, driving at scale 1 on an RTX 5070 Ti: 115 FPS (1% low 101), 3.3 GB private, against 72 FPS (1% low 34) and 17-19 GB growing for the runtime's GPU (2026-11-27, 5 launches each).
 
 | Family | Native | Not yet | Total |
 |---|---|---|---|
@@ -389,7 +389,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Module | Kind | Functions | Instructions | Native | Verified | Still recompiled | Native share |
 |---|---|---|---|---|---|---|---|
-| Havok Physics | middleware | 8,156 | 284,969 | 0 | 0 | 8,156 | 0% |
+| Havok Physics | middleware | 8,156 | 284,969 | 2 | 0 | 8,154 | 0.02% |
 | code 82Axxxxx | game | 3,557 | 259,803 | 0 | 0 | 3,557 | 0% |
 | code 828xxxxx | game | 3,084 | 259,750 | 0 | 0 | 3,084 | 0% |
 | code 829xxxxx | game | 3,669 | 259,575 | 0 | 0 | 3,669 | 0% |
@@ -400,7 +400,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 825xxxxx | game | 1,842 | 62,650 | 0 | 0 | 1,842 | 0% |
 | XDK audio (XAudio, XMA) | library | 1,388 | 53,897 | 12 | 0 | 1,376 | 0.9% |
 | XDK Xbox Live and voice (XOnline, XHV) | library | 956 | 49,754 | 0 | 0 | 956 | 0% |
-| XDK D3D runtime | library | 1,436 | 46,565 | 66 | 0 | 1,370 | 4.6% |
+| XDK D3D runtime | library | 1,436 | 46,565 | 71 | 0 | 1,365 | 4.9% |
 | C runtime (CRT) | library | 762 | 45,359 | 25 | 0 | 737 | 3.3% |
 | code 823xxxxx | game | 2,893 | 31,583 | 0 | 0 | 2,893 | 0% |
 | Bink video | middleware | 205 | 19,653 | 0 | 0 | 205 | 0% |
@@ -409,10 +409,12 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | XDK D3DX and XGraphics (shader compiler) | library | 45 | 2,435 | 0 | 0 | 45 | 0% |
 | library functions among the game code | library | 5 | 154 | 0 | 0 | 5 | 0% |
 
-<details><summary>The 108 rewritten functions</summary>
+<details><summary>The 115 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
+| `82545700` | Havok Physics | 11 | `CrtStrcmp` | xdk_natives.cpp |
+| `82545950` | Havok Physics | 9 | `CrtStrlen` | xdk_natives.cpp |
 | `8263FF40` | C runtime (CRT) | 19 | `CrtStrncmp` | xdk_natives.cpp |
 | `826401C8` | C runtime (CRT) | 23 | `CrtStrncpy` | xdk_natives.cpp |
 | `82640228` | C runtime (CRT) | 19 | `CrtStrncat` | xdk_natives.cpp |
@@ -436,6 +438,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `8264C920` | C runtime (CRT) | 6 | `CrtGetExp` | xdk_natives.cpp |
 | `8264C998` | C runtime (CRT) | 33 | `CrtSptype` | xdk_natives.cpp |
 | `82654378` | C runtime (CRT) | 17 | `CrtIsnan` | xdk_natives.cpp |
+| `82665460` | XDK D3D runtime | 184 | `WindowScissorPacketsOrOriginal` | xdk_natives.cpp |
 | `82665740` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82665770` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82665858` | XDK D3D runtime | 32 | `D3dState` | xdk_natives.cpp |
@@ -495,10 +498,14 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82673358` | XDK D3D runtime | 94 | `D3dState` | xdk_natives.cpp |
 | `826737B8` | XDK D3D runtime | 45 | `D3dGpuWaitStep` | xdk_natives.cpp |
 | `826786D0` | XDK D3D runtime | 35 | `D3dState` | xdk_natives.cpp |
+| `82678CF8` | XDK D3D runtime | 141 | `ResourceLockOrOriginal` | xdk_natives.cpp |
+| `82678F30` | XDK D3D runtime | 64 | `ResourceUnlockOrOriginal` | xdk_natives.cpp |
 | `82679150` | XDK D3D runtime | 29 | `ResourceAddRefOrOriginal` | xdk_natives.cpp |
 | `826791C8` | XDK D3D runtime | 32 | `ResourceReleaseOrOriginal` | xdk_natives.cpp |
 | `82679470` | XDK D3D runtime | 4 | `D3dState` | xdk_natives.cpp |
+| `82680758` | XDK D3D runtime | 58 | `KickOrOriginal` | xdk_natives.cpp |
 | `826809C8` | XDK D3D runtime | 26 | `D3dState` | xdk_natives.cpp |
+| `82680AF8` | XDK D3D runtime | 29 | `BlockUntilIdleOrOriginal` | xdk_natives.cpp |
 | `8268DB50` | XDK D3D runtime | 48 | `D3dDirtyWords` | xdk_natives.cpp |
 | `8268DEF0` | XDK D3D runtime | 91 | `D3dDirtyConstants` | xdk_natives.cpp |
 | `8268F160` | XDK D3D runtime | 37 | `D3dState` | xdk_natives.cpp |

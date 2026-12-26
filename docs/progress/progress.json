@@ -1,11 +1,11 @@
 {
  "title": "Test Drive Unlimited",
- "date": "2026-12-25",
- "any360": "0.1.1439 (73eafb05)",
+ "date": "2026-12-26",
+ "any360": "0.1.1496 (1d1b173b)",
  "system_calls": {
   "total": 327,
-  "any360": 0,
-  "opt-in": 286,
+  "any360": 286,
+  "opt-in": 0,
   "ready": 0,
   "unbound": 13,
   "runtime": 0,
@@ -19,10 +19,10 @@
  },
  "functions": {
   "total": 45102,
-  "native": 108,
+  "native": 115,
   "verified": 0,
-  "library": 4875,
-  "middleware": 8361,
+  "library": 4870,
+  "middleware": 8359,
   "recompiled": 31758
  },
  "game_functions": {
@@ -30,12 +30,16 @@
   "native": 0,
   "verified": 0
  },
+ "engine_functions": {
+  "recognised": 0,
+  "native": 0
+ },
  "instructions": {
   "total": 1999820,
-  "native": 5505,
+  "native": 6001,
   "verified": 0,
-  "library": 210865,
-  "middleware": 304622,
+  "library": 210389,
+  "middleware": 304602,
   "recompiled": 1478828
  }
 }

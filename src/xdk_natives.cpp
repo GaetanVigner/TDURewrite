@@ -31,6 +31,9 @@ ANY360_XDK_BIND(82640938, CrtTolower)
 ANY360_XDK_BIND(82644140, CrtToupper)
 ANY360_XDK_BIND(827834F0, CrtStricmp)
 ANY360_XDK_BIND(82644078, CrtStrstr)
+// Havok's strlen and strcmp, built as loops of bytes.
+ANY360_XDK_BIND(82545950, CrtStrlen)
+ANY360_XDK_BIND(82545700, CrtStrcmp)
 // The C runtime's helpers on a double's bits: _get_exp and _set_exp (each is in the image twice), _isnan and _sptype.
 // _finite (sub_82654358) and _add_exp (sub_8264C938) have their replacements in Any360 too and are not bound: the game's
 // runs do not call them, and the self-test below finds them right (3,000 calls each, none different) but slower than
@@ -50,8 +53,6 @@ static constexpr ::any360::xdk::CrtAsinBuild kAsin{0x82BA6770};
 static constexpr ::any360::xdk::CrtAtan2Build kAtan2{0x82BA67F8};
 ANY360_XDK_BIND_WITH(82641378, CrtAsin, kAsin)  // asin
 ANY360_XDK_BIND_WITH(82641D30, CrtAtan2, kAtan2)  // atan2
-// The strlen and strcmp built as loops of bytes
-// (sub_82545950, sub_82545700) are Havok's own, inside its code: middleware stays as it is, they are not bound.
 // XAPI's GetLastError and SetLastError, two copies each.
 ANY360_XDK_BIND(82697068, XapiGetLastError)
 ANY360_XDK_BIND(82694A68, XapiGetLastError)
@@ -219,6 +220,7 @@ extern "C" void sub_82667100(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826674E0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_826678A0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82667998(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_8268E7C0(PPCContext& __restrict ctx, uint8_t* base);
 namespace {
 namespace xs = any360::host::rexglue::xdk::d3d_state;
 namespace cs = any360::host::rexglue::d3d::state;
@@ -311,6 +313,7 @@ ANY360_D3D_CASE(field_trilinear_threshold, "Field_SetSamplerState_TrilinearThres
 ANY360_D3D_CASE(field_h_gradient, "Field_SetSamplerState_HGradientExpAdjust", __imp__sub_82667A08, State<xs::Field<any360::xdk::d3d_fields::kHGradientExpAdjust>, cs::FieldInputs<any360::xdk::d3d_fields::kHGradientExpAdjust>>);
 ANY360_D3D_CASE(field_v_gradient, "Field_SetSamplerState_VGradientExpAdjust", __imp__sub_82667A60, State<xs::Field<any360::xdk::d3d_fields::kVGradientExpAdjust>, cs::FieldInputs<any360::xdk::d3d_fields::kVGradientExpAdjust>>);
 ANY360_D3D_CASE(field_force_border_w, "Field_D3D_SetSamplerForceBorderWToMax", __imp__sub_82667AB8, State<xs::Field<any360::xdk::d3d_fields::kForceBorderWToMax>, cs::FieldInputs<any360::xdk::d3d_fields::kForceBorderWToMax>>);
+ANY360_D3D_CASE(shader_link, "LinkShaders", __imp__sub_8268E7C0, state::ShaderLinkWith<4, 0, 16, 10>);
 }  // namespace
 
 // D3DResource_AddRef and D3DResource_Release (Any360's d3d_draw handlers, their own code when one declines), behind
@@ -325,6 +328,18 @@ extern "C" void sub_82678AF8(PPCContext& __restrict ctx, uint8_t* base);
   }
 TDU_BIND_D3D_DRAW(82679150, ResourceAddRefOrOriginal)
 TDU_BIND_D3D_DRAW(826791C8, ResourceReleaseOrOriginal)
+// D3DResource_LockCpu and D3DResource_Unlock, the kick (RingMakeSpace), BlockUntilIdle and the window scissor's packets
+// (LockCpu needs Any360 0.1.1476 or later).
+TDU_BIND_D3D_DRAW(82678CF8, ResourceLockOrOriginal)
+TDU_BIND_D3D_DRAW(82678F30, ResourceUnlockOrOriginal)
+TDU_BIND_D3D_DRAW(82680758, KickOrOriginal)
+TDU_BIND_D3D_DRAW(82680AF8, BlockUntilIdleOrOriginal)
+TDU_BIND_D3D_DRAW(82665460, WindowScissorPacketsOrOriginal)
+// D3D_LinkShaders in this runtime's form (r4 to r7, the no-link byte 0, the counts at +16, 10 outputs).
+extern "C" void sub_8268E7C0(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(tdu_d3d_natives)) return __imp__sub_8268E7C0(ctx, base);
+  ::any360::host::rexglue::d3d_draw::LinkShadersWith<4, 0, 16, 10>(ctx, base, &__imp__sub_8268E7C0);
+}
 [[maybe_unused]] static const bool kDestroyResourceSet =
     (::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82678AF8, true);
 namespace {

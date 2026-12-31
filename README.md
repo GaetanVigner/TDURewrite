@@ -4,8 +4,8 @@
 **Test Drive Unlimited on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts as a recompilation of the Xbox 360 version with ReXGlue v0.10.0, then moves off the emulation layers. **Status: alpha.** It boots, plays its intro videos, loads a save and drives on Oahu with sound and gamepad, its library natives checked in game at 0 different (Any360 0.1.1439, 2026-12-25); the whole game has not been played through, and sound and rumble are still to check by ear and hand.
 
 <!-- title_readme:header end -->
-<!-- title_readme:badges begin e65f166d -->
-[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TDURewrite?label=release)](https://github.com/GaetanVigner/TDURewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.808-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3807-test-drive-unlimited/)
+<!-- title_readme:badges begin f57566d6 -->
+[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TDURewrite?label=release)](https://github.com/GaetanVigner/TDURewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.1553-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3807-test-drive-unlimited/)
 
 <!-- title_readme:badges end -->
 <!-- title_readme:screenshots begin 74dcc3ae -->

@@ -5,3 +5,4 @@
 /tools/rexglue/
 codegen.log
 build*.log
+/tools/ultrawide/ultrawide.log

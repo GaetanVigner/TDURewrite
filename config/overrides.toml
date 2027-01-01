@@ -25,3 +25,48 @@ address = 0x82626FB0
 name = "tdu_video_frame"
 registers = []
 after_instruction = false
+
+# The video player's black bars, worked out once a video from the screen's shape: tdu_video_shape
+# (src/video_shape.cpp) keeps them for 16:9 when the ultrawide helper has widened the title's view.
+[[midasm_hook]]
+address = 0x827F802C
+name = "tdu_video_shape"
+registers = ["f0"]
+after_instruction = false
+
+# The map in ultrawide (src/map_width.cpp): places on the screen as the narrowed 2D pass has them, and back.
+[[midasm_hook]]
+address = 0x82B34FF4
+name = "tdu_map_to_pass"
+registers = ["f12"]
+after_instruction = false
+
+[[midasm_hook]]
+address = 0x82B37528
+name = "tdu_map_from_pass"
+registers = ["f0"]
+after_instruction = false
+
+[[midasm_hook]]
+address = 0x827D3124
+name = "tdu_map_from_pass"
+registers = ["f0"]
+after_instruction = false
+
+[[midasm_hook]]
+address = 0x827D3438
+name = "tdu_map_from_pass"
+registers = ["f0"]
+after_instruction = false
+
+[[midasm_hook]]
+address = 0x827CE3D8
+name = "tdu_map_icon_z"
+registers = ["f10"]
+after_instruction = true
+
+[[midasm_hook]]
+address = 0x82B35540
+name = "tdu_map_to_pass"
+registers = ["f13"]
+after_instruction = false

@@ -53,6 +53,4 @@ RTX 3090, Ryzen 9 9950X3D, render scale 3x, 16:9, the same scripted drive:
 | and the 64 KB limit | 53.5 | 17.4 |
 | and MSAA 2x, the title's own 2x MSAA as one sample (the launcher's settings) | 60.0 | 14.1 |
 
-## Not tested
-
-Heavy traffic, night, cars other than the Audi TT for the mirrors, AMD and Intel cards.
+The mirrors were checked in the Audi TT only.

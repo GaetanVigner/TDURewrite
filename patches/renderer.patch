@@ -279,3 +279,80 @@ index 55fa2cb75f..d4eab72807 100644
    Flush();  // a frame boundary: nothing stays pending across it
    Timer call_timer(stats_.ns_swap_calls);
    if (export_frames_) --export_frames_;
+diff --git a/layer/sys/src/xma.cpp b/layer/sys/src/xma.cpp
+index 1724680b110465fdd58ef67aa664dd315c74a739..f8410b3f96f6cee936e047af072d5b92cdacb41a 100644
+--- a/layer/sys/src/xma.cpp
++++ b/layer/sys/src/xma.cpp
+@@ -539,7 +539,7 @@ struct XmaDecoder::Context {
+   std::array<uint8_t, kBytesPerFrameChannel * 2> raw{}, decoded{}, carry{};
+   int32_t remaining_output_blocks = 0;
+   uint8_t remaining_subframes = 0, loop_output_limit = 0, pending_output_limit = 0, pending_start_skip = 0;
+-  bool loop_start_skip_pending = false, carry_valid = false;
++  bool loop_start_skip_pending = false, carry_valid = false, tail_pending = false;
+ 
+   Context(Guest guest, uint32_t at) : g(guest), address(at) {}
+   uint8_t* Guest32(uint32_t a) const { return g.host(a); }
+@@ -551,7 +551,7 @@ struct XmaDecoder::Context {
+     raw.fill(0);
+     decoded.fill(0);
+     carry.fill(0);
+-    carry_valid = false;
++    carry_valid = tail_pending = false;
+     pending_output_limit = pending_start_skip = 0;
+     remaining_subframes = 0;
+     loop_output_limit = 0;
+@@ -686,6 +686,21 @@ struct XmaDecoder::Context {
+     remaining_subframes = uint8_t(remaining_subframes - write);
+   }
+ 
++  // The input ran out: the carried samples are the stream's last ones, and a title that counts a sound's samples to
++  // know it ended (XMAPlayback) waits for them forever. Silence fills the rest of the block.
++  void FlushTail(const ContextData& d) {
++    const size_t pad_bytes = size_t(kDecoderStartPadding * kBytesPerSample) << d.is_stereo;
++    const size_t carry_bytes = (size_t(kBytesPerFrameChannel) << d.is_stereo) - pad_bytes;
++    std::memcpy(raw.data(), carry.data(), carry_bytes);
++    std::memset(raw.data() + carry_bytes, 0, pad_bytes);
++    remaining_subframes = uint8_t(4 << d.is_stereo);
++    loop_output_limit = pending_output_limit;
++    remaining_subframes = uint8_t(remaining_subframes - std::min(pending_start_skip, remaining_subframes));
++    pending_output_limit = pending_start_skip = 0;
++    carry_valid = false;
++    tail_pending = true;
++  }
++
+   void Decode(ContextData* d) {
+     const ActivityTimer timer(SysActivity().xma_ns);
+     if (!d->AnyInputValid() || remaining_subframes > 0) return;
+@@ -840,7 +855,11 @@ struct XmaDecoder::Context {
+     Ring ring = OutputRing(&data);
+     if (!ring.capacity) return true;
+     if (data.ConsumeOnly()) {
+-      if (remaining_subframes == 0) return true;
++      if (remaining_subframes == 0) {
++        const int32_t room = int32_t(std::max<uint32_t>(1, data.subframe_decode_count)) + data.output_buffer_padding;
++        if (!carry_valid || remaining_output_blocks < room) return true;
++        FlushTail(data);
++      }
+       Consume(&ring, &data);
+       data.output_buffer_write_offset = ring.write / kOutputBytesPerBlock;
+       if (ring.empty()) data.output_buffer_valid = 0;
+@@ -852,6 +871,9 @@ struct XmaDecoder::Context {
+       StoreMerged(data, initial, at);
+       return true;
+     }
++    if (initial.AnyInputValid()) tail_pending = false;
++    else if (carry_valid && remaining_subframes == 0) FlushTail(data);
++    const bool tail = tail_pending;
+     while (remaining_output_blocks >= minimum) {
+       const uint32_t before = data.input_buffer_read_offset;
+       const uint8_t pending = remaining_subframes;
+@@ -861,7 +883,8 @@ struct XmaDecoder::Context {
+       if ((!data.AnyInputValid() || data.error_status == 4) && remaining_subframes == 0) break;
+       if (pending == 0 && data.input_buffer_read_offset == before && remaining_subframes == 0) break;  // no progress
+     }
+-    if (initial.AnyInputValid()) {
++    if (tail && remaining_subframes == 0) tail_pending = false;
++    if (initial.AnyInputValid() || tail) {
+       data.output_buffer_write_offset = ring.write / kOutputBytesPerBlock;
+     } else if (data.output_buffer_write_offset != data.output_buffer_read_offset) {
+       // Starved: titles take write == read as their stall sign.

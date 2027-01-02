@@ -10,11 +10,12 @@ in 16:9 the ultrawide part changes nothing.
 | Videos | narrowed twice in a wide window | their own shape |
 | Frame rate | 30 | up to 60 (`-Fps 30` for the console's) |
 | Mirrors | all but black | readable |
+| Menu, button and checkpoint sounds | silent after the first ten | every one plays |
 | Right and bottom edge at 2x and above | a white glare and coloured spots from earlier frames | gone |
 
 ## Building
 
-The renderer part is a patch for the Any360 checkout (v0.1.1553):
+The renderer and sound decoder part is a patch for the Any360 checkout (v0.1.1553):
 
 ```
 git -C <any360> checkout v0.1.1553
@@ -37,6 +38,10 @@ Then build as in the README.
   Each sample is now moved by a quarter of a host pixel, clears and copies by nothing.
 - **Mirrors** (`patches/renderer.patch`): the two mirror shaders multiply their picture by 0.17 to 0.31; 0.8 is used.
 - **Speed** (`patches/renderer.patch`): resolves above 64 KB stay on the GPU (the limit was 256 KB).
+- **Menu sounds** (`patches/renderer.patch`, `layer/sys/src/xma.cpp`): the XMA decoder keeps the end of each frame for
+  the next one and never gave out the last, so a sound came 192 samples short of its length. The game waits for the full
+  length before it frees one of its ten menu sound slots: after ten sounds none was left. The kept samples now go out
+  when the input has run out. Not tied to the wide window or the frame rate: v0.1.1553.1 does the same.
 
 ## Measured
 

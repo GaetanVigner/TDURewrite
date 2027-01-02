@@ -74,13 +74,11 @@ if (-not $game) {
 } else { Say 'Attached to the running game' }
 if (-not [Mem]::Open($game.Id)) { Stop-WithMessage 'Could not open the game process.' }
 
-$guest = 0x100000000L                       # where the port maps the console's memory
-$constant = $guest + 0x823B017CL            # the game's shared 16:9 value
-$cameras = 0x831F8CF0L, 0x831FC950L, 0x831FD6C0L | ForEach-Object { $guest + $_ }
+# The port maps the console's memory at the first free of 0x100000000, 0x200000000, 0x400000000 and so on.
+$bases = 32..46 | ForEach-Object { [long]1 -shl $_ }
+$constantAt = 0x823B017CL                    # the game's shared 16:9 value
 $sharedRect = 0x831FC92CL
 $ownRect = 0x823D5900L                       # unused padding after the game's .pdata section
-$rect2d = $guest + $ownRect
-$rectUsers = 0x831FCA3CL, 0x83201EF8L | ForEach-Object { $guest + $_ }   # the 2D pass and its definition
 $narrow = [float](16 / 9)
 $barsOld = [byte[]](0x0F,0xC6,0xD8,0x55,0xF3,0x0F,0x5D,0xD8,0x0F,0xC6,0xDB,0x00)
 $barsNew = [byte[]](,0x90 * 12)
@@ -91,11 +89,16 @@ $deadline = (Get-Date).AddSeconds(60)
 while ($true) {
     $game.Refresh()
     if ($game.HasExited) { Stop-WithMessage 'The game closed before it finished starting.' }
-    $c0 = [Mem]::ReadF($constant)
-    if ($c0 -ge 1.777 -and $c0 -lt 6 -and $game.MainWindowHandle -ne 0) { break }
+    $guest = $bases | Where-Object { $v = [Mem]::ReadF($_ + $constantAt); $v -ge 1.777 -and $v -lt 6 } | Select-Object -First 1
+    if ($guest -and $game.MainWindowHandle -ne 0) { break }
     if ((Get-Date) -gt $deadline) { Stop-WithMessage 'This game version is not the one this helper was made for (16:9 value not found). Nothing was changed.' }
     Start-Sleep -Milliseconds 100
 }
+$constant = $guest + $constantAt
+$cameras = 0x831F8CF0L, 0x831FC950L, 0x831FD6C0L | ForEach-Object { $guest + $_ }
+$rect2d = $guest + $ownRect
+$rectUsers = 0x831FCA3CL, 0x83201EF8L | ForEach-Object { $guest + $_ }   # the 2D pass and its definition
+Say ('Game memory at 0x{0:X}' -f $guest)
 $base = $game.MainModule.BaseAddress.ToInt64()
 $bars = [Mem]::FindSwitch($base, $game.MainModule.ModuleMemorySize); $isCode = $false
 if ($bars) { $barsOld = [byte[]](0,0,0,0); $barsNew = [byte[]](1,0,0,0); Say 'Fixed build' }

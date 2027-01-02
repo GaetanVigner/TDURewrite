@@ -55,4 +55,4 @@ RTX 3090, Ryzen 9 9950X3D, render scale 3x, 16:9, the same scripted drive:
 
 ## Not tested
 
-Races, heavy traffic, night, long sessions, cars other than the Audi TT for the mirrors, AMD and Intel cards.
+Heavy traffic, night, cars other than the Audi TT for the mirrors, AMD and Intel cards.

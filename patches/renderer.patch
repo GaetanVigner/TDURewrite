@@ -1,0 +1,359 @@
+diff --git a/layer/gfx/include/any360/gfx/vulkan/fill_window.h b/layer/gfx/include/any360/gfx/vulkan/fill_window.h
+new file mode 100644
+index 00000000000..70777792b3a
+--- /dev/null
++++ b/layer/gfx/include/any360/gfx/vulkan/fill_window.h
+@@ -0,0 +1,19 @@
++#pragma once
++
++#include <atomic>
++#include <cstdint>
++
++namespace any360::gfx::vk {
++
++// Set by a title that renders its own view in the window's shape: the frame is drawn over the whole window, without
++// the black bars that keep its 16:9.
++struct FillWindow {
++  std::atomic<bool> on{false};
++};
++extern FillWindow g_fill_window;
++
++// The z (1.1e-20: nothing on the screen) the title's map code gives what belongs to the whole picture though drawn in
++// the narrowed 2D pass: the renderer does not cut those draws at the pass's sides.
++constexpr uint32_t kFullWidthMark = 0x1E544455;
++
++}  // namespace any360::gfx::vk
+diff --git a/layer/gfx/include/any360/gfx/vulkan/renderer.h b/layer/gfx/include/any360/gfx/vulkan/renderer.h
+index af4c4c9ace3..1addf2c07f1 100644
+--- a/layer/gfx/include/any360/gfx/vulkan/renderer.h
++++ b/layer/gfx/include/any360/gfx/vulkan/renderer.h
+@@ -421,6 +421,11 @@ class VulkanRenderer : public gfx::Renderer {
+   };
+   Surface* GetSurface(const SurfaceKey& key);
+   bool ClearColor(const SurfaceKey& key, const float rgba[4]);
++  // The top `rows` guest rows of a 1x colour surface made black, in the batch.
++  void BlackRows(const SurfaceKey& key, int32_t rows);
++  enum class FullWidth { kNo, kMarked, kFill };
++  FullWidth FullWidthDraw(const DrawCall& draw) const;
++  bool final_started_ = false;  // the 1280x720 surface the title presents was drawn to since the last swap
+   bool ClearDepthStencil(const SurfaceKey& key, float depth, uint32_t stencil);
+   // A width x height corner of a colour surface, as the host format's bytes, row after row.
+   bool ReadBack(const SurfaceKey& key, uint32_t width, uint32_t height, std::vector<uint8_t>& bytes);
+@@ -1423,7 +1428,7 @@ class VulkanRenderer : public gfx::Renderer {
+   VkDeviceSize free_readback_bytes_ = 0;
+   // Two converted destination rows of a resolve on the CPU (CpuResolveToGuest), kept between resolves.
+   std::vector<uint8_t> resolve_scratch_;
+-  static constexpr uint64_t kReadBackMaxBytes = 256 * 1024;
++  static constexpr uint64_t kReadBackMaxBytes = 64 * 1024;
+   // `format`: the resolve image's format, the destination's bytes as a texture reads them (B8G8R8A8 for an 8-bit
+   // resolve with the red/blue swap: the blit places each component, the texture copies the bytes as they are).
+   // `swap_red_blue`: a k_16_16_16_16 target converted to R8G8B8A8 writes red and blue swapped, the same bytes.
+diff --git a/layer/gfx/include/any360/gfx/vulkan/system_constants.h b/layer/gfx/include/any360/gfx/vulkan/system_constants.h
+index 031560e3482..e3f0441785a 100644
+--- a/layer/gfx/include/any360/gfx/vulkan/system_constants.h
++++ b/layer/gfx/include/any360/gfx/vulkan/system_constants.h
+@@ -20,6 +20,7 @@ struct SystemDraw {
+   uint32_t swizzled_signs[8] = {}, textures_scaled = 0, textures_whole_target = 0;
+   uint32_t clip_planes = 0;  // PA_CL_CLIP_CNTL ucp_ena_0-5, unless clip_disable
+   uint32_t colors = 0;       // the colour targets bound, a bit each
++  float sample_shift = 1.0f;  // as_views: how much of the guest sample's offset each layer is moved by
+ };
+ 
+ // Everything BuildSystemConstants reads, zero where it reads nothing (equal inputs, equal constants).
+@@ -41,6 +42,7 @@ struct SystemInputs {
+   uint32_t user_clip_planes[6][4];  // the enabled planes, packed in order
+   uint32_t color_infos[4];
+   uint32_t colors;
++  float sample_shift;  // as_views only
+ };
+ 
+ SystemInputs SystemInputsOf(const uint32_t* registers, const SystemDraw& draw);
+diff --git a/layer/gfx/src/vulkan/presenter.cpp b/layer/gfx/src/vulkan/presenter.cpp
+index 2667cfd3ddd..596bbd0a324 100644
+--- a/layer/gfx/src/vulkan/presenter.cpp
++++ b/layer/gfx/src/vulkan/presenter.cpp
+@@ -4,11 +4,15 @@
+ #include <cstring>
+ #include <optional>
+ 
++#include "any360/gfx/vulkan/fill_window.h"
+ #include "any360/gfx/frame_counter.h"
+ #include "any360/sys/wait_lanes.h"
+ 
+ namespace any360::gfx::vk {
+ 
++// Found in the running process by its name and set by the ultrawide helper (TDU-Ultrawide.ps1).
++FillWindow g_fill_window;
++
+ namespace {
+ void Barrier(const Functions& f, VkCommandBuffer cb, VkImage image, VkImageLayout from, VkImageLayout to) {
+   VkImageMemoryBarrier2 barrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
+@@ -291,7 +295,10 @@ bool Presenter::PresentWith(const uint32_t* rgba, const BlitFn* blit_source, uin
+   }
+   // Fit the frame in the window with its aspect ratio (black bars on the long side).
+   const float scale = std::min(float(extent_.width) / width, float(extent_.height) / height);
+-  const int32_t w = std::max(1, int32_t(width * scale)), h = std::max(1, int32_t(height * scale));
++  // Or over all of it, when the title renders its own view in the window's shape.
++  const bool fill = g_fill_window.on;
++  const int32_t w = fill ? int32_t(extent_.width) : std::max(1, int32_t(width * scale)),
++                h = fill ? int32_t(extent_.height) : std::max(1, int32_t(height * scale));
+   const int32_t x = (int32_t(extent_.width) - w) / 2, y = (int32_t(extent_.height) - h) / 2;
+   if (blit_source) {
+     (*blit_source)(cb, target, VkOffset3D{x, y, 0}, VkOffset3D{x + w, y + h, 1});
+diff --git a/layer/gfx/src/vulkan/renderer.cpp b/layer/gfx/src/vulkan/renderer.cpp
+index 55fa2cb75f6..d4eab72807c 100644
+--- a/layer/gfx/src/vulkan/renderer.cpp
++++ b/layer/gfx/src/vulkan/renderer.cpp
+@@ -1,4 +1,5 @@
+ #include "views_stencil.h"
++#include "any360/gfx/vulkan/fill_window.h"
+ #include "any360/gfx/vulkan/renderer.h"
+ #include "any360/gfx/vulkan/guest_indices.h"
+ #include "any360/gfx/vulkan/resolve_cpu.h"
+@@ -3226,6 +3227,34 @@ void VulkanRenderer::Transition(VkCommandBuffer cb, Image& image, VkImageLayout&
+   layout = to;
+ }
+ 
++void VulkanRenderer::BlackRows(const SurfaceKey& key, int32_t rows) {
++  Surface* s = GetSurface(key);
++  if (!s || key.depth || !UseViews(*s, false)) return;
++  const int32_t area[4] = {0, 0, int32_t(s->image.width), std::min(rows * int32_t(scale_), int32_t(s->image.height))};
++  SyncAliases(*s, area[1], area[3], area[3]);  // these rows are all covered: nothing under them is needed
++  EndRendering();
++  VkCommandBuffer cb = Record();
++  GiveSamplesBack(s, area);
++  Transition(cb, s->target(), s->target_layout(), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
++  VkRenderingAttachmentInfo color{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
++  color.imageView = s->target().view;
++  color.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
++  color.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
++  color.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
++  color.clearValue.color = {{0, 0, 0, 1}};
++  VkRenderingInfo rendering{VK_STRUCTURE_TYPE_RENDERING_INFO};
++  rendering.renderArea = {{0, 0}, {uint32_t(area[2]), uint32_t(area[3])}};
++  rendering.layerCount = 1;
++  rendering.colorAttachmentCount = 1;
++  rendering.pColorAttachments = &color;
++  device_.fn().vkCmdBeginRendering(cb, &rendering);
++  device_.fn().vkCmdEndRendering(cb);
++  GrowDrawn(s, area[0], area[1], area[2], area[3]);
++  s->depth_over_row = s->format_over_row = SIZE_MAX;
++  if (s->group) MarkWritten(s, area[1], area[3]);
++  EdramChanged();
++}
++
+ bool VulkanRenderer::ClearColor(const SurfaceKey& key, const float rgba[4]) {
+   Surface* s = GetSurface(key);  // first: a new surface's zeros are recorded in the batch the flush submits
+   Flush();     // what was drawn before comes first
+@@ -4044,6 +4073,7 @@ SystemInputs SystemInputsOf(const uint32_t* regs, const SystemDraw& d) {
+   }
+   for (uint32_t i = 0; i < 4; ++i) in.color_infos[i] = (regs[kRbColorInfo[i]] >> 16) & 0x3FF;  // format, exponent bias
+   in.colors = d.colors & 0xF;
++  if (d.as_views) in.sample_shift = d.sample_shift;
+   return in;
+ }
+ 
+@@ -4090,8 +4120,8 @@ void BuildSystemConstants(const SystemInputs& in, SpirvShaderTranslator::SystemC
+         // coordinates, y down); a title that moves its viewport by a sample's offset sees there what a 1x pass sees
+         // at the pixel's centre, to the bit (quarters: exact sums).
+         constexpr float kSample[2][2] = {{-0.25f, 0.25f}, {0.25f, -0.25f}};
+-        system->ndc_offset[i] = (offset + window_shift[i] + half_pixel - kSample[0][i]) * samples * 2.0f / in.size[i] - 1.0f;
+-        system->ndc_offset_view1[i] = (offset + window_shift[i] + half_pixel - kSample[1][i]) * samples * 2.0f / in.size[i] - 1.0f;
++        system->ndc_offset[i] = (offset + window_shift[i] + half_pixel - kSample[0][i] * in.sample_shift) * samples * 2.0f / in.size[i] - 1.0f;
++        system->ndc_offset_view1[i] = (offset + window_shift[i] + half_pixel - kSample[1][i] * in.sample_shift) * samples * 2.0f / in.size[i] - 1.0f;
+       } else {
+         system->ndc_offset[i] = (offset + window_shift[i] + half_pixel) * samples * 2.0f / in.size[i] - 1.0f;
+       }
+@@ -4142,7 +4172,77 @@ void BuildSystemConstants(const SystemInputs& in, SpirvShaderTranslator::SystemC
+   }
+ }
+ 
++// The ultrawide helper narrows the title's 2D pass, its scissor too. Two kinds of its draws belong to the whole picture:
++// those the title marked (kFullWidthMark), whose positions already say so, and a plain colour over all of the pass (the
++// tint behind a hint, a fade), which is stretched to the sides.
++VulkanRenderer::FullWidth VulkanRenderer::FullWidthDraw(const DrawCall& draw) const {
++  const uint32_t* regs = draw.registers;
++  const uint32_t pitch = regs[kRbSurfaceInfo] & 0x3FFF, tl = regs[kPaScWindowScissorTl], br = regs[kPaScWindowScissorBr];
++  if (pitch != 1280 || ((tl & 0x3FFF) == 0 && (br & 0x3FFF) >= pitch)) return FullWidth::kNo;
++  if (draw.source != DrawSource::kDma || draw.index_32 || draw.index_count < 3 || draw.index_bytes < 2 * draw.index_count) {
++    return FullWidth::kNo;
++  }
++  const uint32_t stream = regs[reg::kFetchConstants + 2 * 95];  // the vertex stream 0: x, y, z
++  if ((stream & 3) != 3) return FullWidth::kNo;
++  const auto* memory = reinterpret_cast<const uint8_t*>(physical_);
++  const uint8_t* indices = memory + (draw.index_base & 0x1FFFFFFE);
++  const auto word = [&](uint32_t i, uint32_t component) {
++    const uint32_t vertex = uint32_t(indices[2 * i]) << 8 | indices[2 * i + 1];
++    const uint8_t* p = memory + (((stream & 0x1FFFFFFC) + 12 * vertex + 4 * component) & 0x1FFFFFFF);
++    return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3];
++  };
++  if (word(0, 2) == kFullWidthMark) return FullWidth::kMarked;
++  // Two triangles without a texture (the title's shaders for plain shapes).
++  if (draw.primitive_type != 4 || draw.index_count != 6 || draw.vertex_shader->hash != 0x61200AA93DCFB9B3ull ||
++      !draw.pixel_shader || draw.pixel_shader->hash != 0xEC2138E9CCE6D82Bull) {
++    return FullWidth::kNo;
++  }
++  float low[2] = {1, 1}, high[2] = {0, 0};
++  for (uint32_t i = 0; i < 6; ++i) {
++    for (uint32_t k = 0; k < 2; ++k) {
++      const float v = std::bit_cast<float>(word(i, k));
++      low[k] = std::min(low[k], v), high[k] = std::max(high[k], v);
++    }
++  }
++  const bool all = low[0] < 0.001f && low[1] < 0.001f && high[0] > 0.999f && high[1] > 0.999f;
++  return all ? FullWidth::kFill : FullWidth::kNo;
++}
++
+ void VulkanRenderer::Draw(const DrawCall& draw) {
++  // Test Drive Unlimited's mirror glass (the rear-view mirror's and the side mirrors' pixel shaders, with the plain
++  // mirror material: strength 1, exponent 1, no Fresnel). The picture behind the car is drawn at the scene's own
++  // brightness, but the glass multiplies it by c239.x (0.17 to 0.31 seen), which leaves it all but black after the tone
++  // curve. Draw it with 0.8 of the picture instead, as a real mirror reflects.
++  constexpr float kMirrorStrength = 0.8f;
++  constexpr uint32_t kMirrorScale = 0x4000 + 4 * 239, kMirrorMaterial = 0x4000 + 4 * 88;
++  if (draw.pixel_shader && draw.registers &&
++      (draw.pixel_shader->hash == 0x3CC5C42A2923333Aull || draw.pixel_shader->hash == 0xD7CB00D19FB8679Dull) &&
++      std::bit_cast<float>(draw.registers[kMirrorScale]) < kMirrorStrength &&
++      std::bit_cast<float>(draw.registers[kMirrorMaterial]) == 1.0f &&
++      std::bit_cast<float>(draw.registers[kMirrorMaterial + 1]) == 1.0f &&
++      std::bit_cast<float>(draw.registers[kMirrorMaterial + 2]) == 1.0f) {
++    std::vector<uint32_t> registers(draw.registers, draw.registers + reg::kRegisterCount);
++    registers[kMirrorScale] = std::bit_cast<uint32_t>(kMirrorStrength);
++    DrawCall mirror = draw;
++    mirror.registers = registers.data();
++    Draw(mirror);
++    return;
++  }
++  if (g_fill_window.on && draw.registers && draw.vertex_shader) {
++    if (const FullWidth full = FullWidthDraw(draw); full != FullWidth::kNo) {
++      std::vector<uint32_t> regs(draw.registers, draw.registers + reg::kRegisterCount);
++      const uint32_t width = regs[kRbSurfaceInfo] & 0x3FFF;
++      regs[kPaScWindowScissorTl] &= ~0x3FFFu;
++      regs[kPaScWindowScissorBr] = (regs[kPaScWindowScissorBr] & ~0x3FFFu) | width;
++      if (full == FullWidth::kFill) {
++        regs[kPaClVportXScale] = regs[kPaClVportXScale + 1] = std::bit_cast<uint32_t>(float(width) / 2);
++      }
++      DrawCall wide = draw;
++      wide.registers = regs.data();
++      Draw(wide);  // its scissor is the whole width: as it is
++      return;
++    }
++  }
+   Timer draw_timer(stats_.ns_draws);
+   const bool timing = draw_timer.on;
+   uint64_t section = draw_timer.start;
+@@ -4489,6 +4589,14 @@ void VulkanRenderer::Draw(const DrawCall& draw) {
+   // average a pixel's samples.
+   const uint32_t surface_info = regs[kRbSurfaceInfo];
+   const uint32_t mode_cntl = regs[kPaSuScModeCntl];
++  // The ultrawide helper narrows the title's 2D pass to the middle. Test Drive Unlimited's title screens have only
++  // that pass on the surface they present and reset only its depth first, so what earlier passes left in the same
++  // EDRAM showed at the sides. A frame whose presented surface starts without a colour draw starts from black.
++  if (!final_started_ && (surface_info & 0x33FFF) == 1280 && (regs[kRbColorInfo[0]] & 0xFFF) == 0 &&
++      (regs[kRbDepthInfo] & 0xFFF) == 0x2D0) {
++    final_started_ = true;
++    if (edram_mode == 5 && g_fill_window.on) BlackRows({0, 1280, (regs[kRbColorInfo[0]] >> 16) & 0xF, 0}, 720);
++  }
+   // Everything the targets, the scissor and the pipeline come from (the surfaces stay while the renderer does).
+   uint32_t target_key[TargetMemo::kWords] = {
+       surface_info, regs[kRbDepthControl], regs[kRbColorMask], regs[kRbColorInfo[0]], regs[kRbColorInfo[1]],
+@@ -4829,6 +4937,14 @@ void VulkanRenderer::Draw(const DrawCall& draw) {
+     sd.point_list = point_list, sd.as_views = as_views, sd.tessellated = tessellated;
+     sd.index_load = (rectangle_list || point_list) && draw.source == DrawSource::kDma;
+     sd.index_32 = draw.index_32, sd.index_base = draw.index_base, sd.index_endian = uint32_t(draw.index_endian);
++    if (as_views && scale_ > 1) {
++      // At a resolution scale a layer's outer host pixels lie nearer the guest pixel's edge than its sample does:
++      // moved by the whole quarter pixel, a rectangle over the target leaves the last host column and row of one
++      // layer, and the first of the other, never written (Test Drive Unlimited's clears: light from earlier frames
++      // stayed there, and its glare spread it). The layers are moved by a quarter of a host pixel instead: a host
++      // pixel's own two samples. Rectangle lists (clears and copies) are not moved.
++      sd.sample_shift = rectangle_list ? 0.0f : 1.0f / float(scale_);
++    }
+     sd.sample_x = sample_x, sd.pass_sample_y = pass_sample_y, sd.offset_x = offset_x, sd.offset_y = offset_y;
+     sd.size[0] = size[0], sd.size[1] = size[1];
+     std::memcpy(sd.swizzled_signs, swizzled_signs, sizeof(swizzled_signs));
+@@ -8676,6 +8792,7 @@ void VulkanRenderer::TexelsToRGBA8(VkFormat format, std::vector<uint32_t>& pixel
+ }
+ 
+ void VulkanRenderer::Swap(uint32_t, uint32_t width, uint32_t height, const uint32_t* regs) {
++  final_started_ = false;
+   Flush();  // a frame boundary: nothing stays pending across it
+   Timer call_timer(stats_.ns_swap_calls);
+   if (export_frames_) --export_frames_;
+diff --git a/layer/sys/src/xma.cpp b/layer/sys/src/xma.cpp
+index 1724680b110..f8410b3f96f 100644
+--- a/layer/sys/src/xma.cpp
++++ b/layer/sys/src/xma.cpp
+@@ -539,7 +539,7 @@ struct XmaDecoder::Context {
+   std::array<uint8_t, kBytesPerFrameChannel * 2> raw{}, decoded{}, carry{};
+   int32_t remaining_output_blocks = 0;
+   uint8_t remaining_subframes = 0, loop_output_limit = 0, pending_output_limit = 0, pending_start_skip = 0;
+-  bool loop_start_skip_pending = false, carry_valid = false;
++  bool loop_start_skip_pending = false, carry_valid = false, tail_pending = false;
+ 
+   Context(Guest guest, uint32_t at) : g(guest), address(at) {}
+   uint8_t* Guest32(uint32_t a) const { return g.host(a); }
+@@ -551,7 +551,7 @@ struct XmaDecoder::Context {
+     raw.fill(0);
+     decoded.fill(0);
+     carry.fill(0);
+-    carry_valid = false;
++    carry_valid = tail_pending = false;
+     pending_output_limit = pending_start_skip = 0;
+     remaining_subframes = 0;
+     loop_output_limit = 0;
+@@ -686,6 +686,21 @@ struct XmaDecoder::Context {
+     remaining_subframes = uint8_t(remaining_subframes - write);
+   }
+ 
++  // The input ran out: the carried samples are the stream's last ones, and a title that counts a sound's samples to
++  // know it ended (XMAPlayback) waits for them forever. Silence fills the rest of the block.
++  void FlushTail(const ContextData& d) {
++    const size_t pad_bytes = size_t(kDecoderStartPadding * kBytesPerSample) << d.is_stereo;
++    const size_t carry_bytes = (size_t(kBytesPerFrameChannel) << d.is_stereo) - pad_bytes;
++    std::memcpy(raw.data(), carry.data(), carry_bytes);
++    std::memset(raw.data() + carry_bytes, 0, pad_bytes);
++    remaining_subframes = uint8_t(4 << d.is_stereo);
++    loop_output_limit = pending_output_limit;
++    remaining_subframes = uint8_t(remaining_subframes - std::min(pending_start_skip, remaining_subframes));
++    pending_output_limit = pending_start_skip = 0;
++    carry_valid = false;
++    tail_pending = true;
++  }
++
+   void Decode(ContextData* d) {
+     const ActivityTimer timer(SysActivity().xma_ns);
+     if (!d->AnyInputValid() || remaining_subframes > 0) return;
+@@ -840,7 +855,11 @@ struct XmaDecoder::Context {
+     Ring ring = OutputRing(&data);
+     if (!ring.capacity) return true;
+     if (data.ConsumeOnly()) {
+-      if (remaining_subframes == 0) return true;
++      if (remaining_subframes == 0) {
++        const int32_t room = int32_t(std::max<uint32_t>(1, data.subframe_decode_count)) + data.output_buffer_padding;
++        if (!carry_valid || remaining_output_blocks < room) return true;
++        FlushTail(data);
++      }
+       Consume(&ring, &data);
+       data.output_buffer_write_offset = ring.write / kOutputBytesPerBlock;
+       if (ring.empty()) data.output_buffer_valid = 0;
+@@ -852,6 +871,9 @@ struct XmaDecoder::Context {
+       StoreMerged(data, initial, at);
+       return true;
+     }
++    if (initial.AnyInputValid()) tail_pending = false;
++    else if (carry_valid && remaining_subframes == 0) FlushTail(data);
++    const bool tail = tail_pending;
+     while (remaining_output_blocks >= minimum) {
+       const uint32_t before = data.input_buffer_read_offset;
+       const uint8_t pending = remaining_subframes;
+@@ -861,7 +883,8 @@ struct XmaDecoder::Context {
+       if ((!data.AnyInputValid() || data.error_status == 4) && remaining_subframes == 0) break;
+       if (pending == 0 && data.input_buffer_read_offset == before && remaining_subframes == 0) break;  // no progress
+     }
+-    if (initial.AnyInputValid()) {
++    if (tail && remaining_subframes == 0) tail_pending = false;
++    if (initial.AnyInputValid() || tail) {
+       data.output_buffer_write_offset = ring.write / kOutputBytesPerBlock;
+     } else if (data.output_buffer_write_offset != data.output_buffer_read_offset) {
+       // Starved: titles take write == read as their stall sign.

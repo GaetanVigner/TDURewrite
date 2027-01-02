@@ -16,6 +16,9 @@ set(TDU_SOURCES
     src/any360_graphics.cpp
     src/any360_system.cpp
     src/video_pacing.cpp
+    src/ultrawide.cpp
+    src/video_shape.cpp
+    src/map_width.cpp
     src/xdk_natives.cpp
 )
 
@@ -31,6 +34,9 @@ rexglue_setup_target(tdu)
 # through them with --any360_gpu=true (src/any360_graphics.cpp), the system calls with --any360_sys_groups=...
 # (src/any360_system.cpp).
 set(TDU_ANY360_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Any360" CACHE PATH "Any360 checkout")
+if(NOT EXISTS "${TDU_ANY360_DIR}/layer/gfx/include/any360/gfx/vulkan/fill_window.h")
+  message(FATAL_ERROR "Apply patches/renderer.patch to ${TDU_ANY360_DIR} first (docs/ULTRAWIDE.md)")
+endif()
 add_subdirectory("${TDU_ANY360_DIR}/layer/sys" any360 EXCLUDE_FROM_ALL)
 target_link_libraries(tdu PRIVATE any360_host_rexglue)
 # The C runtime functions Any360 has natives for, found in the generated code by their instructions and bound at build

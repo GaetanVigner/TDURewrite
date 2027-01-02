@@ -1,5 +1,5 @@
 // Videos in their own shape in ultrawide. TDU fits a video to the screen's aspect ratio (0x823B017C) with black bars,
-// inside its 2D pass. The ultrawide helper widens that value for the 3D cameras and already narrows the 2D pass to a
+// inside its 2D pass. src/ultrawide.cpp widens that value for the 3D cameras and already narrows the 2D pass to a
 // 16:9 area in the middle: fitted to the wide value too, a video was narrowed twice.
 #include <rex/ppc/context.h>
 

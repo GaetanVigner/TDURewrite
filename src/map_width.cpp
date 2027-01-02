@@ -1,7 +1,7 @@
 // The map in ultrawide. TDU works out on the CPU where a place on the map is on the screen (sub_82B34EB8, 0 to 1 over
-// the 3D camera's whole width) and draws its icons there in the 2D pass. The ultrawide helper narrows that pass to a
+// the 3D camera's whole width) and draws its icons there in the 2D pass. In a wide window src/ultrawide.cpp narrows that pass to a
 // 16:9 area in the middle, which pulled the icons to the centre and squashed them. These hooks turn the one into the
-// other, by the width the helper set (nothing changes in 16:9), and mark what may be drawn beside the 2D pass.
+// other, by the width set there (nothing changes in 16:9), and mark what may be drawn beside the 2D pass.
 #include <bit>
 #include <cstdint>
 #include <cstdlib>
@@ -14,7 +14,7 @@
 
 namespace {
 
-// The part of the screen's width the 2D pass has: the helper's rectangle (x, y, width, height), 1 without it.
+// The part of the screen's width the 2D pass has: src/ultrawide.cpp's rectangle (x, y, width, height), 1 without it.
 double PassWidth() {
   if (!any360::gfx::vk::g_fill_window.on) return 1.0;
   static const uint8_t* const base = rex::system::kernel_state()->memory()->virtual_membase();

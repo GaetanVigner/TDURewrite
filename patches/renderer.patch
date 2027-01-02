@@ -1,21 +1,22 @@
 diff --git a/layer/gfx/include/any360/gfx/vulkan/fill_window.h b/layer/gfx/include/any360/gfx/vulkan/fill_window.h
 new file mode 100644
-index 0000000000..94d35d404d
+index 00000000000..70777792b3a
 --- /dev/null
 +++ b/layer/gfx/include/any360/gfx/vulkan/fill_window.h
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,19 @@
 +#pragma once
 +
++#include <atomic>
 +#include <cstdint>
 +
 +namespace any360::gfx::vk {
 +
-+// Found in the running process by its name and set by the ultrawide helper (TDU-Ultrawide.ps1).
++// Set by a title that renders its own view in the window's shape: the frame is drawn over the whole window, without
++// the black bars that keep its 16:9.
 +struct FillWindow {
-+  char name[16];
-+  volatile uint32_t on;
++  std::atomic<bool> on{false};
 +};
-+extern "C" FillWindow g_fill_window;
++extern FillWindow g_fill_window;
 +
 +// The z (1.1e-20: nothing on the screen) the title's map code gives what belongs to the whole picture though drawn in
 +// the narrowed 2D pass: the renderer does not cut those draws at the pass's sides.
@@ -23,7 +24,7 @@ index 0000000000..94d35d404d
 +
 +}  // namespace any360::gfx::vk
 diff --git a/layer/gfx/include/any360/gfx/vulkan/renderer.h b/layer/gfx/include/any360/gfx/vulkan/renderer.h
-index af4c4c9ace..1addf2c07f 100644
+index af4c4c9ace3..1addf2c07f1 100644
 --- a/layer/gfx/include/any360/gfx/vulkan/renderer.h
 +++ b/layer/gfx/include/any360/gfx/vulkan/renderer.h
 @@ -421,6 +421,11 @@ class VulkanRenderer : public gfx::Renderer {
@@ -48,7 +49,7 @@ index af4c4c9ace..1addf2c07f 100644
    // resolve with the red/blue swap: the blit places each component, the texture copies the bytes as they are).
    // `swap_red_blue`: a k_16_16_16_16 target converted to R8G8B8A8 writes red and blue swapped, the same bytes.
 diff --git a/layer/gfx/include/any360/gfx/vulkan/system_constants.h b/layer/gfx/include/any360/gfx/vulkan/system_constants.h
-index 031560e348..e3f0441785 100644
+index 031560e3482..e3f0441785a 100644
 --- a/layer/gfx/include/any360/gfx/vulkan/system_constants.h
 +++ b/layer/gfx/include/any360/gfx/vulkan/system_constants.h
 @@ -20,6 +20,7 @@ struct SystemDraw {
@@ -68,7 +69,7 @@ index 031560e348..e3f0441785 100644
  
  SystemInputs SystemInputsOf(const uint32_t* registers, const SystemDraw& draw);
 diff --git a/layer/gfx/src/vulkan/presenter.cpp b/layer/gfx/src/vulkan/presenter.cpp
-index 2667cfd3dd..176049a711 100644
+index 2667cfd3ddd..596bbd0a324 100644
 --- a/layer/gfx/src/vulkan/presenter.cpp
 +++ b/layer/gfx/src/vulkan/presenter.cpp
 @@ -4,11 +4,15 @@
@@ -82,7 +83,7 @@ index 2667cfd3dd..176049a711 100644
  namespace any360::gfx::vk {
  
 +// Found in the running process by its name and set by the ultrawide helper (TDU-Ultrawide.ps1).
-+FillWindow g_fill_window = {{'T', 'D', 'U', '_', 'U', 'W', '_', 'F', 'I', 'L', 'L', '_', 'V', '1', 0, 0}, 0};
++FillWindow g_fill_window;
 +
  namespace {
  void Barrier(const Functions& f, VkCommandBuffer cb, VkImage image, VkImageLayout from, VkImageLayout to) {
@@ -92,15 +93,15 @@ index 2667cfd3dd..176049a711 100644
    // Fit the frame in the window with its aspect ratio (black bars on the long side).
    const float scale = std::min(float(extent_.width) / width, float(extent_.height) / height);
 -  const int32_t w = std::max(1, int32_t(width * scale)), h = std::max(1, int32_t(height * scale));
-+  // Or over all of it, when the ultrawide helper has widened the title's own view to the window's shape.
-+  const bool fill = g_fill_window.on != 0;
++  // Or over all of it, when the title renders its own view in the window's shape.
++  const bool fill = g_fill_window.on;
 +  const int32_t w = fill ? int32_t(extent_.width) : std::max(1, int32_t(width * scale)),
 +                h = fill ? int32_t(extent_.height) : std::max(1, int32_t(height * scale));
    const int32_t x = (int32_t(extent_.width) - w) / 2, y = (int32_t(extent_.height) - h) / 2;
    if (blit_source) {
      (*blit_source)(cb, target, VkOffset3D{x, y, 0}, VkOffset3D{x + w, y + h, 1});
 diff --git a/layer/gfx/src/vulkan/renderer.cpp b/layer/gfx/src/vulkan/renderer.cpp
-index 55fa2cb75f..d4eab72807 100644
+index 55fa2cb75f6..d4eab72807c 100644
 --- a/layer/gfx/src/vulkan/renderer.cpp
 +++ b/layer/gfx/src/vulkan/renderer.cpp
 @@ -1,4 +1,5 @@
@@ -280,7 +281,7 @@ index 55fa2cb75f..d4eab72807 100644
    Timer call_timer(stats_.ns_swap_calls);
    if (export_frames_) --export_frames_;
 diff --git a/layer/sys/src/xma.cpp b/layer/sys/src/xma.cpp
-index 1724680b110465fdd58ef67aa664dd315c74a739..f8410b3f96f6cee936e047af072d5b92cdacb41a 100644
+index 1724680b110..f8410b3f96f 100644
 --- a/layer/sys/src/xma.cpp
 +++ b/layer/sys/src/xma.cpp
 @@ -539,7 +539,7 @@ struct XmaDecoder::Context {

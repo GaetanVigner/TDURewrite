@@ -16,7 +16,7 @@ REXCVAR_DEFINE_BOOL(any360_gpu, true, "GPU",
 REXCVAR_DEFINE_STRING(any360_gpu_device, "", "GPU", "Any360: a substring of the Vulkan device name to prefer");
 REXCVAR_DEFINE_INT32(any360_gpu_vblank_hz, 0, "GPU",
                      "Any360: vertical blank interrupts a second (0: 60 with vsync, 1000 without). TDU draws a frame "
-                     "every 2: 120 for 60 FPS, 240 for 120 FPS");
+                     "every 2: 120 for 60 FPS, the default with vsync; 60 for the console's 30 FPS");
 REXCVAR_DEFINE_INT32(any360_gpu_scale, 1, "GPU", "Any360: render targets at this many host pixels a guest pixel (1-4)");
 REXCVAR_DEFINE_INT32(any360_gpu_msaa, 1, "GPU", "Any360: host MSAA, samples a pixel (1, 2, 4, 8)");
 REXCVAR_DEFINE_STRING(any360_gpu_pipeline_cache, "any360_pipelines.bin", "GPU",
@@ -58,14 +58,23 @@ ANY360_REXGLUE_BIND_GRAPHICS(VdSwap)
 
 namespace tdu {
 
-void StartAny360GraphicsIfAsked() {
+bool StartAny360GraphicsIfAsked() {
   const auto log = [](const std::string& line) { REXLOG_INFO("{}", line); };
   if (!REXCVAR_GET(any360_gpu)) {
     // The runtime's GPU, measured as the binding measures its own: the same frame rate report (frame times, lows,
     // private memory, every 5 s) and, when asked, the same profile.
     if (!REXCVAR_GET(any360_gpu_profile).empty()) any360::host::rexglue::StartSampling(REXCVAR_GET(any360_gpu_profile));
     any360::host::rexglue::ReportRuntimeFrames(log);
-    return;
+    return false;
+  }
+  // 60 FPS unless a rate is asked for. With host MSAA the title's own 2x MSAA is one sample: smooth either way, and
+  // at 3x scale the difference between 53 and 60 FPS.
+  using rex::cvar::Source;
+  if (rex::cvar::GetFlagSource("any360_gpu_vblank_hz") == Source::kDefault && rex::cvar::Query<bool>("vsync")) {
+    REXCVAR_SET(any360_gpu_vblank_hz, 120);
+  }
+  if (rex::cvar::GetFlagSource("any360_guest_msaa_one_sample") == Source::kDefault && REXCVAR_GET(any360_gpu_msaa) > 1) {
+    rex::cvar::SetFlagByName("any360_guest_msaa_one_sample", "on");
   }
   any360::host::rexglue::GraphicsOptions options;
   options.gpu = REXCVAR_GET(any360_gpu_device);
@@ -90,9 +99,11 @@ void StartAny360GraphicsIfAsked() {
   std::string error;
   if (any360::host::rexglue::StartGraphics(options, error)) {
     REXLOG_INFO("Any360: the GPU runs through any360::sys and any360::gfx");
+    return REXCVAR_GET(any360_gpu_embed);
   } else {
     REXLOG_ERROR("Any360: GPU binding failed, the runtime's GPU stays: {}", error);
   }
+  return false;
 }
 
 }  // namespace tdu

@@ -16,6 +16,7 @@ set(TDU_SOURCES
     src/any360_graphics.cpp
     src/any360_system.cpp
     src/video_pacing.cpp
+    src/ultrawide.cpp
     src/video_shape.cpp
     src/map_width.cpp
     src/xdk_natives.cpp

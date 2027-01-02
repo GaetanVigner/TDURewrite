@@ -27,7 +27,7 @@ registers = []
 after_instruction = false
 
 # The video player's black bars, worked out once a video from the screen's shape: tdu_video_shape
-# (src/video_shape.cpp) keeps them for 16:9 when the ultrawide helper has widened the title's view.
+# (src/video_shape.cpp) keeps them for 16:9 when src/ultrawide.cpp has widened the title's view.
 [[midasm_hook]]
 address = 0x827F802C
 name = "tdu_video_shape"

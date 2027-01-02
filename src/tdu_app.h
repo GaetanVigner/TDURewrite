@@ -9,6 +9,7 @@
 
 #include "any360/host/settings.h"
 #include "any360_graphics.h"
+#include "ultrawide.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -30,13 +31,25 @@ class TduApp : public rex::ReXApp {
   // Any360's GPU (unless --any360_gpu=false) before the title's first Vd* call; then the system calls on any360::sys,
   // every group unless any360_sys_groups names others or none (before the title's first instruction).
   void OnPostSetup() override {
-    tdu::StartAny360GraphicsIfAsked();
+    draws_in_window_ = tdu::StartAny360GraphicsIfAsked();
     any360::host::rexglue::SetDefaultSystemGroups("all");
     any360::host::rexglue::StartSystemFromSettings(game_data_root(), user_data_root());
   }
 
+  // The title's image is in memory and its window open, its first instruction still to come.
+  void OnPreLaunchModule() override {
+    if (!draws_in_window_ || !window()) return;
+    tdu::SetWindowSize(window()->GetActualPhysicalWidth(), window()->GetActualPhysicalHeight());
+    tdu::StartUltrawide();
+  }
+
+  void OnWindowPixelSizeChanged(uint32_t width, uint32_t height) override { tdu::SetWindowSize(width, height); }
+
   // The system binding's own threads (the audio pump, the XMA decoder) stop before the runtime shuts down.
-  void OnShutdown() override { any360::host::rexglue::StopSystemFromSettings(); }
+  void OnShutdown() override {
+    tdu::StopUltrawide();
+    any360::host::rexglue::StopSystemFromSettings();
+  }
 
   // Without --game_data_root: a game folder next to the executable, else the repository's (out/build/tdu.exe).
   void OnConfigurePaths(rex::PathConfig& paths) override {
@@ -52,6 +65,8 @@ class TduApp : public rex::ReXApp {
   }
 
  private:
+  bool draws_in_window_ = false;  // Any360's GPU draws in the game's window
+
   static std::filesystem::path ExecutableDirectory() {
 #ifdef _WIN32
     wchar_t buffer[32768];
